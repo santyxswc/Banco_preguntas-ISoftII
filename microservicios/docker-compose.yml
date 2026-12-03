@@ -14,6 +14,10 @@
 #   Keycloak       http://localhost:8180   (consola de administración: admin / admin)
 #   RabbitMQ       http://localhost:15672  (guest / guest)
 #
+# Seguridad: esos puertos se publican solo en la interfaz local (127.0.0.1), porque las credenciales
+# por defecto son de demostración. Para abrirlos a la red hay que definir BIND_ADDRESS=0.0.0.0 en .env
+# de forma consciente, y cambiar antes las contraseñas (ver .env.example).
+#
 # Los microservicios y las bases de datos NO publican puertos: solo son alcanzables dentro de la
 # red bp-net. Así el único camino hacia la API es el gateway, que valida el JWT de Keycloak.
 # Cada base de datos guarda sus datos en un volumen con nombre, uno por contexto delimitado.
@@ -22,10 +26,17 @@
 name: banco-preguntas
 
 # Configuración común de los siete microservicios Java: misma imagen base (Dockerfile multi-etapa)
+# y mismo endurecimiento del contenedor (el usuario sin privilegios lo fija el Dockerfile).
 x-servicio-java: &servicio-java
   restart: unless-stopped
   networks: [bp-net]
   mem_limit: 512m
+  pids_limit: 512                          # tope de procesos e hilos del contenedor
+  security_opt: ["no-new-privileges:true"] # ningún binario setuid puede elevar privilegios
+  cap_drop: [ALL]                          # sin capacidades de Linux: los servicios no las necesitan
+  read_only: true                          # sistema de archivos raíz en solo lectura
+  tmpfs:
+    - /tmp:size=64m,mode=1777              # Spring Boot y Tomcat necesitan /tmp escribible (en memoria)
 
 x-postgres: &postgres
   image: postgres:16-alpine
@@ -46,8 +57,8 @@ services:
     image: rabbitmq:3.13-management
     container_name: bp-rabbitmq
     ports:
-      - "${RABBITMQ_AMQP_PORT:-5672}:5672"          # AMQP (para ejecutar servicios con Maven)
-      - "${RABBITMQ_CONSOLE_PORT:-15672}:15672"     # Consola de administración
+      - "${BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_AMQP_PORT:-5672}:5672"          # AMQP (para ejecutar servicios con Maven)
+      - "${BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_CONSOLE_PORT:-15672}:15672"     # Consola de administración
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
@@ -96,7 +107,7 @@ services:
       KC_HTTP_ENABLED: "true"
       KC_HEALTH_ENABLED: "true"
     ports:
-      - "${KEYCLOAK_PORT:-8180}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${KEYCLOAK_PORT:-8180}:8080"
     volumes:
       - ./keycloak/realm-banco-preguntas.json:/opt/keycloak/data/import/realm-banco-preguntas.json:ro
     depends_on:
@@ -356,12 +367,13 @@ services:
     image: banco-preguntas/api-gateway:corte3
     container_name: bp-api-gateway
     ports:
-      - "${GATEWAY_PORT:-8080}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${GATEWAY_PORT:-8080}:8080"
     environment:
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: banco-preguntas
       KEYCLOAK_ISSUER: http://localhost:${KEYCLOAK_PORT:-8180}/realms/banco-preguntas
-      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-*}
+      # CORS: solo el origen del frontend (nunca "*"); varios orígenes se separan con comas
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:${FRONTEND_PORT:-5173}}
       QUESTION_SERVICE_ROUTE: http://question-service:8081
       QUESTION_SERVICE_URL: http://question-service:8081
       VALIDATION_SERVICE_URL: http://validation-service:8082
@@ -402,12 +414,24 @@ services:
     environment:
       API_BASE: http://localhost:${GATEWAY_PORT:-8080}/api/v1
     ports:
-      - "${FRONTEND_PORT:-5173}:5173"
+      - "${BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-5173}:5173"
     depends_on:
       api-gateway:
         condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5173/ || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped
     networks: [bp-net]
+    # Mismo endurecimiento que los servicios Java; el servidor estático no escribe en disco
+    mem_limit: 128m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
 
 networks:
   bp-net:

@@ -1,5 +1,9 @@
 # PostgreSQL para desarrollo local: docker compose up -d
 # Los valores coinciden con los de ConexionBD.crearPostgresDesdeEnv().
+#
+# Seguridad: la contraseña (postgres/postgres) es de desarrollo, así que el puerto se publica solo
+# en la interfaz local (127.0.0.1). Para abrirlo a la red habría que definir BIND_ADDRESS=0.0.0.0
+# de forma consciente y cambiar antes la contraseña.
 services:
   postgres:
     image: postgres:16
@@ -9,7 +13,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "${BIND_ADDRESS:-127.0.0.1}:5432:5432"
     volumes:
       - banco-preguntas-data:/var/lib/postgresql/data
 
