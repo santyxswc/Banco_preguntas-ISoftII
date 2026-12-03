@@ -65,7 +65,7 @@ llama a `/api/v1/auth/logout`. Los usuarios y roles se administran en Keycloak (
 | Rol | Usuario de prueba | Pantallas | HU |
 |---|---|---|---|
 | Autor | `autor1` / `autor123` | Crear y editar pregunta con todos los campos DCE · Mis preguntas con filtros, paginación y estados con color · Enviar a revisión (asíncrono) · **Historial de revisiones por ronda** · **Crear versión mejorada** de una pregunta rechazada | HU-01, HU-02, HU-03, HU-06 |
-| Administrador | `admin` / `admin123` | Preguntas pendientes · Asignar 1 a 3 revisores (envía correo) · Todas las preguntas | HU-04 |
+| Administrador | `admin` / `admin123` | **Resumen del banco** (gráfica circular de preguntas por estado, se actualiza sola) · Preguntas pendientes · Asignar 1 a 3 revisores (envía correo) · Todas las preguntas | HU-04 |
 | Revisor | `revisor1` / `revisor123` | Preguntas asignadas paginadas · Aprobar o rechazar con observaciones | HU-05 |
 | Todos | — | Notificaciones recibidas (correo enviado por notification-service) | HU-04, HU-05, HU-06 |
 

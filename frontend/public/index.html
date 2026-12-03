@@ -98,6 +98,20 @@
             </form>
         </section>
 
+        <!-- ADMINISTRADOR: resumen del banco por estado (gráfica circular que se actualiza sola) -->
+        <section id="tab-summary" class="tab card" hidden>
+            <div class="row between">
+                <h2>Resumen del banco</h2>
+                <button class="btn ghost" type="button" id="refresh-summary">Actualizar</button>
+            </div>
+            <p class="muted">Preguntas por estado. La gráfica se actualiza sola cada 10 segundos mientras esta pestaña está abierta.
+                <span id="summary-updated"></span></p>
+            <div class="summary">
+                <figure class="donut" id="summary-chart" role="img" aria-label="Gráfica circular de preguntas por estado"></figure>
+                <table class="summary-table" id="summary-table" aria-label="Preguntas por estado"></table>
+            </div>
+        </section>
+
         <!-- ADMINISTRADOR: asignar revisores (HU-04) -->
         <section id="tab-assign" class="tab card" hidden>
             <h2>Preguntas pendientes de revisión</h2>

@@ -97,6 +97,7 @@
     }
 
     function logout() {
+        watchSummary(false);
         sessionStorage.removeItem('bp-user');
         Api.logout();
         state.user = null;
@@ -125,7 +126,7 @@
     function buildTabs() {
         const tabs = [];
         if (hasRole('AUTOR')) tabs.push(['tab-mine', 'Mis preguntas'], ['tab-form', 'Nueva pregunta']);
-        if (hasRole('ADMINISTRADOR')) tabs.push(['tab-assign', 'Asignar revisores'], ['tab-all', 'Todas las preguntas']);
+        if (hasRole('ADMINISTRADOR')) tabs.push(['tab-summary', 'Resumen'], ['tab-assign', 'Asignar revisores'], ['tab-all', 'Todas las preguntas']);
         if (hasRole('REVISOR')) tabs.push(['tab-review', 'Preguntas asignadas']);
         tabs.push(['tab-notifications', 'Notificaciones']);
         $('#tabs').innerHTML = tabs.map(([id, label]) => `<button role="tab" data-tab="${esc(id)}">${esc(label)}</button>`).join('');
@@ -136,7 +137,9 @@
     function showTab(id) {
         document.querySelectorAll('.tab').forEach((t) => (t.hidden = t.id !== id));
         $('#tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+        watchSummary(id === 'tab-summary');
         const loaders = {
+            'tab-summary': loadSummary,
             'tab-mine': () => loadMine(0),
             'tab-form': () => (!$('#question-form [name=id]').value ? resetForm() : null),
             'tab-assign': () => loadPending(0),
@@ -361,6 +364,97 @@
         }
     }
 
+    // ---------- ADMINISTRADOR: resumen del banco por estado ----------
+    // Gráfica circular de preguntas por estado. Retoma la idea de la vista Observer del primer corte:
+    // la vista se suscribe a los cambios del banco y se redibuja sola. En la web no hay un sujeto en
+    // memoria al que suscribirse, así que la vista consulta al API cada pocos segundos mientras está
+    // abierta (y cada vez que se vuelve a ella).
+    const SUMMARY_REFRESH_MS = 10000;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    let summaryTimer = null;
+
+    function watchSummary(active) {
+        clearInterval(summaryTimer);
+        summaryTimer = active ? setInterval(loadSummary, SUMMARY_REFRESH_MS) : null;
+    }
+
+    async function loadSummary() {
+        if (!hasRole('ADMINISTRADOR')) return;
+        try {
+            // Una consulta por estado con size=1: solo interesa el total que informa la paginación
+            const counts = await Promise.all(state.catalog.states.map(async (s) => {
+                const res = await Api.questions({ status: s.code, page: 0, size: 1 });
+                return { ...s, count: res.totalElements || 0 };
+            }));
+            renderSummary(counts);
+            $('#summary-updated').textContent = 'Última actualización: ' + new Date().toLocaleTimeString('es-CO');
+        } catch (e) {
+            showError(e);
+        }
+    }
+
+    function svgEl(name, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, name);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+    }
+
+    // Sector de anillo entre dos ángulos (en vueltas, de 0 a 1), empezando arriba y en sentido horario
+    function ringPath(from, to, outer, inner) {
+        const point = (turn, r) => {
+            const a = turn * 2 * Math.PI - Math.PI / 2;
+            return `${(100 + r * Math.cos(a)).toFixed(3)} ${(100 + r * Math.sin(a)).toFixed(3)}`;
+        };
+        const large = to - from > 0.5 ? 1 : 0;
+        return `M ${point(from, outer)} A ${outer} ${outer} 0 ${large} 1 ${point(to, outer)} `
+            + `L ${point(to, inner)} A ${inner} ${inner} 0 ${large} 0 ${point(from, inner)} Z`;
+    }
+
+    function renderSummary(counts) {
+        const total = counts.reduce((sum, c) => sum + c.count, 0);
+        const pct = (n) => (total ? Math.round((n / total) * 1000) / 10 : 0);
+        const svg = svgEl('svg', { viewBox: '0 0 200 200', focusable: 'false' });
+        let from = 0;
+        counts.filter((c) => c.count > 0).forEach((c) => {
+            const share = c.count / total;
+            // Un sector del 100 % no se puede trazar con un solo arco: se dibuja en dos mitades
+            const pieces = share === 1 ? [[0, 0.5], [0.5, 1]] : [[from, from + share]];
+            pieces.forEach(([a, b]) => {
+                const path = svgEl('path', { d: ringPath(a, b, 92, 56), fill: c.color, 'data-code': c.code, class: 'slice' });
+                const title = svgEl('title');
+                title.textContent = `${c.label}: ${c.count} (${pct(c.count)} %)`;
+                path.appendChild(title);
+                svg.appendChild(path);
+            });
+            from += share;
+        });
+        if (!total) svg.appendChild(svgEl('circle', { cx: 100, cy: 100, r: 74, class: 'empty-ring' }));
+        const big = svgEl('text', { x: 100, y: 98, class: 'donut-total' });
+        big.textContent = String(total);
+        const small = svgEl('text', { x: 100, y: 118, class: 'donut-caption' });
+        small.textContent = total === 1 ? 'pregunta' : 'preguntas';
+        svg.append(big, small);
+        $('#summary-chart').replaceChildren(svg);
+
+        // La tabla es la leyenda y la vista accesible de los mismos datos: el estado nunca depende solo del color
+        $('#summary-table').innerHTML = `
+            <thead><tr><th>Estado</th><th class="num">Preguntas</th><th class="num">%</th></tr></thead>
+            <tbody>${counts.map((c) => `
+                <tr data-code="${esc(c.code)}">
+                    <td><span class="swatch" data-c="${esc(c.color)}"></span>${esc(c.label)}</td>
+                    <td class="num">${esc(c.count)}</td><td class="num">${esc(pct(c.count))}</td>
+                </tr>`).join('')}
+            </tbody>
+            <tfoot><tr><td>Total</td><td class="num">${esc(total)}</td><td class="num">${total ? '100' : '0'}</td></tr></tfoot>`;
+    }
+
+    // Al pasar por un sector o por una fila se resalta su par en la otra vista
+    function onSummaryHover(e) {
+        const code = e.target.closest?.('[data-code]')?.dataset.code;
+        $('#tab-summary').querySelectorAll('[data-code]').forEach((el) =>
+            el.classList.toggle('dim', Boolean(code) && e.type === 'mouseover' && el.dataset.code !== code));
+    }
+
     // ---------- ADMINISTRADOR: asignación (HU-04) ----------
     async function loadReviewers() {
         if (!state.reviewers) state.reviewers = await Api.reviewers();
@@ -521,6 +615,9 @@
         $('#swagger-link').href = window.APP_CONFIG.SWAGGER_URL;
         $('#login-form').addEventListener('submit', login);
         $('#logout').addEventListener('click', logout);
+        $('#refresh-summary').addEventListener('click', loadSummary);
+        $('#tab-summary').addEventListener('mouseover', onSummaryHover);
+        $('#tab-summary').addEventListener('mouseout', onSummaryHover);
         $('#question-form').addEventListener('submit', saveQuestion);
         $('#mine-list').addEventListener('click', onMineClick);
         $('#all-list').addEventListener('click', onMineClick);
