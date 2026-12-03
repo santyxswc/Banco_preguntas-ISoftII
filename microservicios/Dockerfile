@@ -21,7 +21,7 @@ COPY lifecycle-service/pom.xml lifecycle-service/
 COPY review-service/pom.xml review-service/
 COPY notification-service/pom.xml notification-service/
 COPY api-gateway/pom.xml api-gateway/
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests dependency:go-offline || true
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests dependency:go-offline
 
 # Código fuente de todos los módulos y empaquetado (las pruebas corren en el CI, no en la imagen)
 COPY shared-contracts/src shared-contracts/src
@@ -47,4 +47,10 @@ COPY --from=build /jars/${SERVICE}.jar app.jar
 USER app
 # Límite de memoria relativo al del contenedor
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC"
+# Salud genérica para los siete servicios (cada uno escucha en un puerto distinto): el contenedor
+# está sano cuando la JVM ya tiene un puerto TCP a la escucha (se exige que el puerto sea de java:
+# el DNS interno de Docker también escucha dentro del contenedor). Docker Compose la reemplaza por
+# una sonda específica de cada servicio; esta cubre a quien ejecute la imagen con `docker run`.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=40s --retries=18 \
+    CMD netstat -ltnp 2>/dev/null | grep -q 'LISTEN.*java' || exit 1
 ENTRYPOINT ["java", "-jar", "app.jar"]

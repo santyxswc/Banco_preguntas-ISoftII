@@ -10,10 +10,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Autorización por dato de las notificaciones (RNF #1): cada usuario lee solo las suyas. */
 class NotificationControllerTest {
@@ -46,5 +50,14 @@ class NotificationControllerTest {
         assertEquals(2, controller.listAll(1L, "ADMINISTRADOR").getBody().size());
         assertEquals(2, controller.listAll(null, null).getBody().size());
         assertEquals(1, controller.listByRecipient(2L, null, null).getBody().size());
+    }
+
+    @Test
+    @DisplayName("El servicio no responde cabeceras CORS: de eso se encarga el gateway")
+    void sinCabecerasCors() throws Exception {
+        MockMvcBuilders.standaloneSetup(controller).build()
+                .perform(get("/notifications/recipient/2").header("Origin", "http://sitio-ajeno.example"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 }

@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.notificationservice.client;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.dto.UserDTO;
 import co.unicauca.iso2.taller09.notificationservice.application.UserDirectory;
 import org.slf4j.Logger;
@@ -34,7 +35,7 @@ public class UserRestClient implements UserDirectory {
                 return user.getEmail();
             }
         } catch (RestClientException e) {
-            log.warn("user-service no disponible para el usuario {}: {}", userId, e.getMessage());
+            log.warn("user-service no disponible para el usuario {}: {}", userId, LogSanitizer.clean(e.getMessage()));
         }
         return fallbackEmail(userId);
     }

@@ -1,2 +1,4 @@
-node_modules
-*.md
+# Lista de admisión: al contexto de construcción solo entra lo que copia el Dockerfile
+*
+!server.mjs
+!public

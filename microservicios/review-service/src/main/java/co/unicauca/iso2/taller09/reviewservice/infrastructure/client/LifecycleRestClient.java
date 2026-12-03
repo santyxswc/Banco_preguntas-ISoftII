@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.reviewservice.infrastructure.client;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.dto.QuestionStateDTO;
 import co.unicauca.iso2.taller09.common.enums.QuestionStatus;
 import co.unicauca.iso2.taller09.reviewservice.domain.exception.ReviewException;
@@ -35,7 +36,7 @@ public class LifecycleRestClient implements QuestionLifecycle {
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         } catch (RestClientException e) {
-            log.error("Servicio de ciclo de vida no disponible para la pregunta {}: {}", questionId, e.getMessage());
+            log.error("Servicio de ciclo de vida no disponible para la pregunta {}: {}", questionId, LogSanitizer.clean(e.getMessage()));
             throw ReviewException.unavailable("El servicio de ciclo de vida no está disponible.");
         }
     }
@@ -49,10 +50,10 @@ public class LifecycleRestClient implements QuestionLifecycle {
         try {
             restTemplate.postForEntity(baseUrl + "/lifecycle/{id}/transition", body, Map.class, questionId);
         } catch (HttpClientErrorException e) {
-            log.warn("Transición a {} rechazada para la pregunta {}: {}", target, questionId, e.getResponseBodyAsString());
+            log.warn("Transición a {} rechazada para la pregunta {}: {}", target, questionId, LogSanitizer.clean(e.getResponseBodyAsString()));
             throw ReviewException.conflict("El servicio de ciclo de vida rechazó la transición a " + target + ".");
         } catch (RestClientException e) {
-            log.error("Servicio de ciclo de vida no disponible al pasar la pregunta {} a {}: {}", questionId, target, e.getMessage());
+            log.error("Servicio de ciclo de vida no disponible al pasar la pregunta {} a {}: {}", questionId, target, LogSanitizer.clean(e.getMessage()));
             throw ReviewException.unavailable("El servicio de ciclo de vida no está disponible.");
         }
     }

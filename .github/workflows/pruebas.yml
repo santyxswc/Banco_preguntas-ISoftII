@@ -76,13 +76,16 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "26"
       - name: Verificar la sintaxis del JavaScript
         run: |
           node --check frontend/server.mjs
           node --check frontend/public/api.js
           node --check frontend/public/app.js
           node --check frontend/public/config.js
+      # Cabeceras de seguridad, URL mal formada, salto de directorio y métodos permitidos (sin npm)
+      - name: Probar el servidor estático
+        run: node --test frontend/pruebas/
 
   docker:
     name: Docker Compose (corte 3)

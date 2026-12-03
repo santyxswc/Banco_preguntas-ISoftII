@@ -13,6 +13,7 @@ import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -105,5 +106,13 @@ class UserControllerTest {
                         .content("{\"roles\":[\"AUTOR\"]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("El nombre de usuario es obligatorio"));
+    }
+
+    @Test
+    void elServicioNoRespondeCabecerasCors() throws Exception {
+        // El navegador solo habla con el gateway, que es quien gestiona CORS
+        mockMvc.perform(get("/users").header("Origin", "http://sitio-ajeno.example"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 }

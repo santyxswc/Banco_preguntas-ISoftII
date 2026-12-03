@@ -22,16 +22,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * API REST del contexto de Ciclo de vida: autoridad única del estado de cada pregunta.
+ * <p>
+ * Las lecturas no modifican nada: una pregunta sin historial se informa en DRAFT sin registrarla.
+ * No declara CORS: el navegador solo habla con el gateway, que es quien lo gestiona.
+ */
 @RestController
-@CrossOrigin(origins = "*")
 @Tag(name = "Ciclo de Vida", description = "Autoridad única del estado y transiciones de preguntas (HU-05)")
 public class LifecycleController {
     private static final Logger log = LoggerFactory.getLogger(LifecycleController.class);
+    /** Tope de ids en la consulta en lote; question-service la invoca por lotes más pequeños. */
+    public static final int MAX_IDS_POR_CONSULTA = 200;
+    private static final String MENSAJE_ID_INVALIDO = "El identificador de la pregunta debe ser un entero positivo";
 
     private final LifecycleRepository lifecycleRepository;
 
     public LifecycleController(LifecycleRepository lifecycleRepository) {
         this.lifecycleRepository = lifecycleRepository;
+    }
+
+    private static boolean isValidId(Long questionId) {
+        return questionId != null && questionId > 0;
+    }
+
+    /**
+     * Estado para una lectura: el registrado o, si la pregunta aún no tiene historial, un DRAFT
+     * inicial que <b>no se guarda</b>. Así consultar ids arbitrarios no llena la base de datos;
+     * el estado solo se crea cuando hay una transición real.
+     */
+    private QuestionState currentOrInitialState(Long questionId) {
+        return lifecycleRepository.findStateByQuestionId(questionId)
+                .orElseGet(() -> new QuestionState(null, questionId, QuestionStatus.DRAFT, "SYSTEM", "Estado inicial DRAFT"));
     }
 
     @GetMapping("/lifecycle/{questionId}")
@@ -43,9 +65,11 @@ public class LifecycleController {
             @ApiResponse(responseCode = "403", description = "Acceso denegado para consultar el estado", content = @Content),
             @ApiResponse(responseCode = "404", description = "Pregunta no encontrada", content = @Content)
     })
-    public ResponseEntity<QuestionStateDTO> getQuestionState(@PathVariable Long questionId) {
-        QuestionState state = lifecycleRepository.getOrCreateState(questionId);
-        return ResponseEntity.ok(state.toDTO());
+    public ResponseEntity<?> getQuestionState(@PathVariable Long questionId) {
+        if (!isValidId(questionId)) {
+            return ResponseEntity.badRequest().body(Map.of("message", MENSAJE_ID_INVALIDO));
+        }
+        return ResponseEntity.ok(currentOrInitialState(questionId).toDTO());
     }
 
     @GetMapping("/lifecycle")
@@ -53,12 +77,19 @@ public class LifecycleController {
             description = "Lo usa question-service al listar preguntas paginadas (HU-03): evita una llamada REST por cada pregunta.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Estados obtenidos; las preguntas sin historial aparecen en DRAFT"),
-            @ApiResponse(responseCode = "400", description = "Parámetro ids ausente o mal formado", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Parámetro ids ausente, mal formado o con demasiados elementos", content = @Content)
     })
-    public ResponseEntity<List<QuestionStateDTO>> getQuestionStates(@RequestParam List<Long> ids) {
+    public ResponseEntity<?> getQuestionStates(@RequestParam List<Long> ids) {
+        if (ids.size() > MAX_IDS_POR_CONSULTA) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "Se pueden consultar máximo " + MAX_IDS_POR_CONSULTA + " preguntas por petición"));
+        }
+        if (!ids.stream().allMatch(LifecycleController::isValidId)) {
+            return ResponseEntity.badRequest().body(Map.of("message", MENSAJE_ID_INVALIDO));
+        }
         List<QuestionStateDTO> states = ids.stream()
                 .distinct()
-                .map(lifecycleRepository::getOrCreateState)
+                .map(this::currentOrInitialState)
                 .map(QuestionState::toDTO)
                 .toList();
         return ResponseEntity.ok(states);
@@ -91,6 +122,10 @@ public class LifecycleController {
             targetState = QuestionStatus.valueOf(targetStateStr.toUpperCase());
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("message", "Estado destino inválido: " + targetStateStr));
+        }
+
+        if (!isValidId(questionId)) {
+            return ResponseEntity.badRequest().body(Map.of("message", MENSAJE_ID_INVALIDO));
         }
 
         QuestionState currentState = lifecycleRepository.getOrCreateState(questionId);

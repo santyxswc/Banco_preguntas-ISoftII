@@ -5,6 +5,7 @@ import co.unicauca.iso2.taller09.common.dto.QuestionDTO;
 import co.unicauca.iso2.taller09.common.dto.ValidationResult;
 import co.unicauca.iso2.taller09.common.enums.QuestionStatus;
 import co.unicauca.iso2.taller09.common.messages.SubmitQuestionForReview;
+import co.unicauca.iso2.taller09.common.security.RequestIdentity;
 import co.unicauca.iso2.taller09.questionservice.application.QuestionAuthoringFacade;
 import co.unicauca.iso2.taller09.questionservice.domain.PageResult;
 import co.unicauca.iso2.taller09.questionservice.domain.Question;
@@ -207,6 +208,68 @@ class QuestionAuthoringFacadeTest {
         assertEquals(1, repository.findById(q.getId()).orElseThrow().getVersion());
         assertEquals(QuestionStatus.REJECTED, lifecycle.states.get(q.getId()));
         assertTrue(lifecycle.reopened.isEmpty());
+    }
+
+    @Test
+    @DisplayName("R1: el detalle solo lo leen el autor, un administrador, un revisor o una llamada interna")
+    void detalleRestringido() {
+        Question q = facade.create(QuestionBuilderTest.solicitud(2L));
+
+        assertEquals(q.getId(), facade.findById(q.getId(), RequestIdentity.of(2L, "AUTOR")).getId());
+        assertEquals(q.getId(), facade.findById(q.getId(), RequestIdentity.of(1L, "ADMINISTRADOR")).getId());
+        assertEquals(q.getId(), facade.findById(q.getId(), RequestIdentity.of(4L, "REVISOR")).getId());
+        assertEquals(q.getId(), facade.findById(q.getId(), RequestIdentity.of(null, null)).getId());
+        assertEquals(403, assertThrows(QuestionException.class,
+                () -> facade.findById(q.getId(), RequestIdentity.of(6L, "ESTUDIANTE"))).httpStatus());
+        assertEquals(403, assertThrows(QuestionException.class,
+                () -> facade.findById(q.getId(), RequestIdentity.of(3L, "AUTOR,DOCENTE"))).httpStatus());
+        assertEquals(404, assertThrows(QuestionException.class,
+                () -> facade.findById(999L, RequestIdentity.of(6L, "ESTUDIANTE"))).httpStatus());
+    }
+
+    @Test
+    @DisplayName("R2: con identidad el autor es el autenticado; sin identidad, el de la solicitud")
+    void crearUsaLaIdentidad() {
+        assertEquals(2L, facade.create(QuestionBuilderTest.solicitud(3L), 2L).getAuthorId());
+        assertEquals(2L, facade.create(QuestionBuilderTest.solicitud(null), 2L).getAuthorId());
+        assertEquals(3L, facade.create(QuestionBuilderTest.solicitud(3L), null).getAuthorId());
+        assertEquals(3L, facade.create(QuestionBuilderTest.solicitud(3L)).getAuthorId());
+    }
+
+    @Test
+    @DisplayName("R17: la paginación tiene tope, se valida antes de consultar y no desborda con páginas enormes")
+    void paginacionAcotada() {
+        facade.create(QuestionBuilderTest.solicitud(2L));
+        lifecycle.batchCalls = 0;
+
+        assertEquals(400, assertThrows(QuestionException.class,
+                () -> facade.search(QuestionFilter.none(), 0, PageResult.MAX_SIZE + 1)).httpStatus());
+        assertEquals(400, assertThrows(QuestionException.class,
+                () -> facade.search(QuestionFilter.none(), 0, Integer.MAX_VALUE)).httpStatus());
+        assertEquals(400, assertThrows(QuestionException.class, () -> facade.search(
+                new QuestionFilter(null, null, null, null, null, "x".repeat(QuestionFilter.MAX_TEXT_LENGTH + 1)), 0, 10)).httpStatus());
+        assertEquals(0, lifecycle.batchCalls, "una paginación inválida se rechaza sin consultar datos");
+
+        PageResult<QuestionDTO> lejana = facade.search(QuestionFilter.none(), Integer.MAX_VALUE, PageResult.MAX_SIZE);
+        assertTrue(lejana.content().isEmpty());
+        assertEquals(1, lejana.totalElements());
+        assertEquals(1, facade.search(QuestionFilter.none(), 0, PageResult.MAX_SIZE).content().size());
+    }
+
+    @Test
+    @DisplayName("El resultado de una operación solo lo sigue el autor de la pregunta, un administrador o una llamada interna")
+    void operacionSoloDelAutor() {
+        Question q = facade.create(QuestionBuilderTest.solicitud(2L));
+
+        assertDoesNotThrow(() -> facade.requireOwnerOf(q.getId(), RequestIdentity.of(2L, "AUTOR")));
+        assertDoesNotThrow(() -> facade.requireOwnerOf(q.getId(), RequestIdentity.of(1L, "ADMINISTRADOR")));
+        assertDoesNotThrow(() -> facade.requireOwnerOf(q.getId(), RequestIdentity.of(null, null)));
+        assertEquals(403, assertThrows(QuestionException.class,
+                () -> facade.requireOwnerOf(q.getId(), RequestIdentity.of(3L, "AUTOR"))).httpStatus());
+        assertEquals(403, assertThrows(QuestionException.class,
+                () -> facade.requireOwnerOf(q.getId(), RequestIdentity.of(4L, "REVISOR"))).httpStatus());
+        assertEquals(403, assertThrows(QuestionException.class,
+                () -> facade.requireOwnerOf(999L, RequestIdentity.of(3L, "AUTOR"))).httpStatus());
     }
 
     static class FakeLifecycle implements QuestionLifecycle {

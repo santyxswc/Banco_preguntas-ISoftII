@@ -24,12 +24,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -103,7 +106,7 @@ class RevisionControllerTest {
 
     @Test
     void servicioDependienteCaidoDevuelve503() throws Exception {
-        when(reviewService.observations(100L)).thenThrow(ReviewException.unavailable("El servicio de preguntas no está disponible."));
+        when(reviewService.observations(eq(100L), any(), anyList())).thenThrow(ReviewException.unavailable("El servicio de preguntas no está disponible."));
 
         mvc.perform(get("/api/v1/revisiones/pregunta/100"))
                 .andExpect(status().isServiceUnavailable());
@@ -153,6 +156,51 @@ class RevisionControllerTest {
                 .andExpect(jsonPath("$.rounds[0].outcomeLabel").value("Rechazada"))
                 .andExpect(jsonPath("$.rounds[0].outcomeColor").value("#DC3545"))
                 .andExpect(jsonPath("$.rounds[0].reviews[0].comments").value("Corregir el contexto"));
+    }
+
+    @Test
+    void observacionesDeUnaPreguntaAjenaDevuelven403() throws Exception {
+        when(reviewService.observations(100L, 6L, List.of("ESTUDIANTE")))
+                .thenThrow(ReviewException.forbidden(ReviewService.MENSAJE_OBSERVACIONES_AJENAS));
+
+        mvc.perform(get("/api/v1/revisiones/pregunta/100").header("X-User-Id", "6").header("X-User-Roles", "ESTUDIANTE"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(ReviewService.MENSAJE_OBSERVACIONES_AJENAS));
+    }
+
+    @Test
+    void observacionesParaElAutorYParaLlamadasInternas() throws Exception {
+        Review review = new Review(7L, 100L, 4L, 1, ReviewResult.REJECTED, "Corregir el contexto", LocalDateTime.now());
+        when(reviewService.observations(100L, 2L, List.of("AUTOR", "DOCENTE"))).thenReturn(List.of(review));
+        when(reviewService.observations(100L, null, List.of())).thenReturn(List.of(review));
+
+        mvc.perform(get("/api/v1/revisiones/pregunta/100").header("X-User-Id", "2").header("X-User-Roles", "AUTOR, DOCENTE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].comments").value("Corregir el contexto"));
+        mvc.perform(get("/api/v1/revisiones/pregunta/100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].reviewerId").value(4));
+    }
+
+    @Test
+    void solicitudMalFormadaNoRevelaDetalles() throws Exception {
+        mvc.perform(post("/api/v1/revisiones/evaluar").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"questionId\":100,\"result\":\"NO_EXISTE\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(ApiExceptionHandler.MENSAJE_SOLICITUD_INVALIDA))
+                .andExpect(jsonPath("$.message", not(containsString("ReviewResult"))));
+        mvc.perform(get("/api/v1/revisiones/pregunta/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(ApiExceptionHandler.MENSAJE_SOLICITUD_INVALIDA));
+    }
+
+    @Test
+    void elServicioNoRespondeCabecerasCors() throws Exception {
+        when(reviewService.observations(100L, null, List.of())).thenReturn(List.of());
+
+        mvc.perform(get("/api/v1/revisiones/pregunta/100").header("Origin", "http://sitio-ajeno.example"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     @Test

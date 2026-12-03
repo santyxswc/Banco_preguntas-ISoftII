@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.reviewservice.infrastructure.client;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.dto.UserDTO;
 import co.unicauca.iso2.taller09.reviewservice.domain.exception.ReviewException;
 import co.unicauca.iso2.taller09.reviewservice.domain.model.ReviewerProfile;
@@ -35,7 +36,7 @@ public class UserRestClient implements ReviewerDirectory {
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         } catch (RestClientException e) {
-            log.error("Servicio de usuarios no disponible al consultar el usuario {}: {}", userId, e.getMessage());
+            log.error("Servicio de usuarios no disponible al consultar el usuario {}: {}", userId, LogSanitizer.clean(e.getMessage()));
             throw ReviewException.unavailable("El servicio de usuarios no está disponible.");
         }
     }

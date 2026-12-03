@@ -12,4 +12,7 @@ keycloak
 *.md
 *.ps1
 *.json
+# Secretos y configuración local: nunca deben llegar al contexto ni a una capa de la imagen
 .env
+.env.*
+docker-compose*.yml

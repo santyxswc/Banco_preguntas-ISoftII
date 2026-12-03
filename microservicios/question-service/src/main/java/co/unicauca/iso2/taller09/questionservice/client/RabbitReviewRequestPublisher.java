@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.questionservice.client;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.constants.RabbitMQConstants;
 import co.unicauca.iso2.taller09.common.messages.SubmitQuestionForReview;
 import co.unicauca.iso2.taller09.questionservice.domain.QuestionException;
@@ -24,12 +25,12 @@ public class RabbitReviewRequestPublisher implements ReviewRequestPublisher {
     @Override
     public void publish(SubmitQuestionForReview command) {
         log.info("Publicando SubmitQuestionForReview [routingKey: {}] questionId={}, operationId={}",
-                RabbitMQConstants.ROUTING_KEY_QUESTION_SUBMIT, command.getQuestionId(), command.getOperationId());
+                RabbitMQConstants.ROUTING_KEY_QUESTION_SUBMIT, command.getQuestionId(), LogSanitizer.clean(command.getOperationId()));
         try {
             rabbitTemplate.convertAndSend(RabbitMQConstants.EXCHANGE_NAME,
                     RabbitMQConstants.ROUTING_KEY_QUESTION_SUBMIT, command);
         } catch (AmqpException e) {
-            log.error("RabbitMQ no disponible al enviar la pregunta {} a revisión: {}", command.getQuestionId(), e.getMessage());
+            log.error("RabbitMQ no disponible al enviar la pregunta {} a revisión: {}", command.getQuestionId(), LogSanitizer.clean(e.getMessage()));
             throw QuestionException.unavailable("El bus de mensajes no está disponible; intente de nuevo.");
         }
     }

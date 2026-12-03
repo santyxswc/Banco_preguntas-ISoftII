@@ -33,6 +33,8 @@ public class ReviewService {
     public static final String MENSAJE_NO_ASIGNADA = "No tiene asignada esta pregunta";
     public static final String MENSAJE_HISTORIAL_AJENO =
             "Solo el autor de la pregunta, sus revisores o un administrador pueden ver el historial de revisiones";
+    public static final String MENSAJE_OBSERVACIONES_AJENAS =
+            "Solo el autor de la pregunta, sus revisores o un administrador pueden ver las observaciones de revisión";
     private static final String ROL_ADMINISTRADOR = "ADMINISTRADOR";
 
     private final ReviewRepository repository;
@@ -137,8 +139,29 @@ public class ReviewService {
         return new EvaluationOutcome(saved, finalState);
     }
 
+    /** Observaciones de una pregunta para uso interno (sin identidad que comprobar). */
     public List<Review> observations(Long questionId) {
         requireId(questionId, "questionId");
+        return repository.findReviewsByQuestion(questionId);
+    }
+
+    /**
+     * Observaciones de los revisores sobre una pregunta, con la misma regla del historial: las
+     * leen el autor, los revisores que tienen o tuvieron asignada la pregunta y un administrador.
+     * Sin solicitante es una llamada interna entre servicios y no se restringe.
+     */
+    public List<Review> observations(Long questionId, Long requesterId, Collection<String> requesterRoles) {
+        requireId(questionId, "questionId");
+        if (requesterId == null) {
+            return observations(questionId);
+        }
+        QuestionSummary question = findQuestion(questionId);
+        boolean isAuthor = Objects.equals(requesterId, question.authorId());
+        boolean isReviewer = repository.findAssignmentsByQuestion(questionId).stream()
+                .anyMatch(assignment -> Objects.equals(assignment.getReviewerId(), requesterId));
+        if (!isAuthor && !isReviewer && !isAdministrator(requesterRoles)) {
+            throw ReviewException.forbidden(MENSAJE_OBSERVACIONES_AJENAS);
+        }
         return repository.findReviewsByQuestion(questionId);
     }
 
@@ -157,9 +180,7 @@ public class ReviewService {
                 repository.findReviewsByQuestion(questionId), verdictPolicy);
 
         boolean isAuthor = Objects.equals(requesterId, question.authorId());
-        boolean isAdministrator = requesterRoles != null
-                && requesterRoles.stream().anyMatch(ROL_ADMINISTRADOR::equalsIgnoreCase);
-        if (!isAuthor && !isAdministrator && !history.involvesReviewer(requesterId)) {
+        if (!isAuthor && !isAdministrator(requesterRoles) && !history.involvesReviewer(requesterId)) {
             throw ReviewException.forbidden(MENSAJE_HISTORIAL_AJENO);
         }
         return new QuestionReviewHistory(question, history);
@@ -201,6 +222,10 @@ public class ReviewService {
                 question.map(QuestionSummary::text).orElse(null),
                 question.map(QuestionSummary::authorId).orElse(null),
                 assignment.getRound(), assignment.getAssignedAt(), assignment.getStatus());
+    }
+
+    private static boolean isAdministrator(Collection<String> roles) {
+        return roles != null && roles.stream().anyMatch(ROL_ADMINISTRADOR::equalsIgnoreCase);
     }
 
     private static void requireId(Long id, String field) {

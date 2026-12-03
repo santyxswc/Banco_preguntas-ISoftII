@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.reviewservice.infrastructure.client;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.dto.QuestionDTO;
 import co.unicauca.iso2.taller09.reviewservice.domain.exception.ReviewException;
 import co.unicauca.iso2.taller09.reviewservice.domain.model.QuestionSummary;
@@ -34,7 +35,7 @@ public class QuestionRestClient implements QuestionCatalog {
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         } catch (RestClientException e) {
-            log.error("Servicio de preguntas no disponible al consultar la pregunta {}: {}", questionId, e.getMessage());
+            log.error("Servicio de preguntas no disponible al consultar la pregunta {}: {}", questionId, LogSanitizer.clean(e.getMessage()));
             throw ReviewException.unavailable("El servicio de preguntas no está disponible.");
         }
     }

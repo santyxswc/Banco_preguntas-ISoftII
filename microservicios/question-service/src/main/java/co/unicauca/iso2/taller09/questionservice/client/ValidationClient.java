@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.questionservice.client;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.dto.CreateQuestionRequest;
 import co.unicauca.iso2.taller09.common.dto.ValidationResult;
 import co.unicauca.iso2.taller09.questionservice.domain.QuestionException;
@@ -39,7 +40,7 @@ public class ValidationClient implements StructuralValidator {
                     validationServiceUrl, request, ValidationResult.class);
             return response.getBody() != null ? response.getBody() : ValidationResult.fail(List.of("Respuesta vacía de validación"));
         } catch (RestClientException e) {
-            log.error("Error al comunicarse con Validation Service: {}", e.getMessage());
+            log.error("Error al comunicarse con Validation Service: {}", LogSanitizer.clean(e.getMessage()));
             throw QuestionException.unavailable("El servicio de validación no está disponible.");
         }
     }
