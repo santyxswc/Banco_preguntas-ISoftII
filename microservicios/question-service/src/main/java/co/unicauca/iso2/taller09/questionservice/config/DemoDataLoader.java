@@ -1,21 +1,40 @@
 package co.unicauca.iso2.taller09.questionservice.config;
 
+import co.unicauca.iso2.taller09.common.dto.CreateQuestionRequest;
+import co.unicauca.iso2.taller09.questionservice.domain.Question;
 import co.unicauca.iso2.taller09.questionservice.domain.QuestionBuilder;
 import co.unicauca.iso2.taller09.questionservice.repository.QuestionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Carga preguntas de ejemplo en borrador para la demostración (autores 2 y 3 del user-service).
- * Se desactiva con {@code questions.demo-data.enabled=false}.
+ * Carga el banco de preguntas de demostración desde {@code demo/preguntas-demo.json}: preguntas en
+ * borrador de los autores 2 y 3 del user-service, repartidas entre las seis competencias del catálogo.
+ * <p>
+ * Es idempotente: en cada arranque solo inserta las preguntas cuyo enunciado todavía no existe, de
+ * modo que un equipo nuevo recibe el banco completo y uno ya cargado recibe solo las que le faltan,
+ * sin duplicar ni tocar las preguntas creadas a mano. Se desactiva con
+ * {@code questions.demo-data.enabled=false}.
+ * <p>
+ * Patrón: usa el Builder del dominio ({@link QuestionBuilder}) para construir cada pregunta.
  */
 @Component
 @ConditionalOnProperty(name = "questions.demo-data.enabled", havingValue = "true", matchIfMissing = true)
 public class DemoDataLoader implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
+    static final String RECURSO = "demo/preguntas-demo.json";
 
     private final QuestionRepository repository;
 
@@ -25,38 +44,33 @@ public class DemoDataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (repository.count() > 0) {
-            return;
+        Set<String> existentes = repository.findAll().stream()
+                .map(Question::getText)
+                .map(DemoDataLoader::normalizar)
+                .collect(Collectors.toSet());
+        int nuevas = 0;
+        for (CreateQuestionRequest pregunta : leerBanco()) {
+            // add() devuelve false si el enunciado ya estaba: ni se duplica lo guardado ni lo repetido en el archivo
+            if (existentes.add(normalizar(pregunta.getText()))) {
+                repository.save(QuestionBuilder.from(pregunta).build());
+                nuevas++;
+            }
         }
-        repository.save(QuestionBuilder.aQuestion()
-                .context("Una aplicación de banca debe avisar a varios módulos (correo, auditoría, reportes) cuando cambia el saldo de una cuenta.")
-                .statement("¿Qué patrón de diseño permite notificar automáticamente a varios objetos cuando cambia el estado de otro?")
-                .option("A", "Observer").option("B", "Singleton").option("C", "Builder").option("D", "Adapter")
-                .correctOption("A")
-                .justification("Observer define una dependencia uno a muchos: cuando el sujeto cambia, todos sus observadores son notificados.")
-                .bibliography("Gamma, E. et al. Design Patterns: Elements of Reusable Object-Oriented Software. Addison-Wesley, 1994.")
-                .competency("Diseño de software").topic("Patrones de diseño").subtopic("Patrones de comportamiento")
-                .difficulty("MEDIO").author(2L).build());
-        repository.save(QuestionBuilder.aQuestion()
-                .context("Un equipo divide un monolito en microservicios y necesita que cada uno evolucione y escale de forma independiente.")
-                .statement("¿Qué principio de DDD ayuda a definir los límites de cada microservicio?")
-                .option("A", "Contexto delimitado (Bounded Context)").option("B", "Herencia múltiple")
-                .option("C", "Normalización de tablas").option("D", "Programación estructurada")
-                .correctOption("A")
-                .justification("Un bounded context delimita un modelo y su lenguaje ubicuo, lo que da un límite natural para un servicio.")
-                .bibliography("Evans, E. Domain-Driven Design. Addison-Wesley, 2003.")
-                .competency("Diseño de software").topic("Arquitectura de software").subtopic("Microservicios")
-                .difficulty("ALTO").author(2L).build());
-        repository.save(QuestionBuilder.aQuestion()
-                .context("En una base de datos relacional se repite el nombre del cliente en cada fila de la tabla de pedidos.")
-                .statement("¿Qué forma normal elimina las dependencias transitivas entre atributos no clave?")
-                .option("A", "Tercera forma normal").option("B", "Primera forma normal")
-                .option("C", "Segunda forma normal").option("D", "Forma normal de dominio")
-                .correctOption("A")
-                .justification("La 3FN exige que ningún atributo no clave dependa transitivamente de la clave primaria.")
-                .bibliography("Elmasri, R. y Navathe, S. Fundamentos de Sistemas de Bases de Datos. Pearson, 2016.")
-                .competency("Bases de datos").topic("Modelo relacional").subtopic("Normalización")
-                .difficulty("BAJO").author(3L).build());
-        log.info("Datos de demostración cargados: {} preguntas", repository.count());
+        if (nuevas > 0) {
+            log.info("Datos de demostración: {} preguntas nuevas cargadas ({} en total)", nuevas, repository.count());
+        }
+    }
+
+    /** Lee el banco versionado en el repositorio. */
+    static List<CreateQuestionRequest> leerBanco() {
+        try (InputStream entrada = new ClassPathResource(RECURSO).getInputStream()) {
+            return List.of(JsonMapper.builder().build().readValue(entrada, CreateQuestionRequest[].class));
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo leer " + RECURSO, e);
+        }
+    }
+
+    private static String normalizar(String enunciado) {
+        return enunciado == null ? "" : enunciado.trim().toLowerCase();
     }
 }

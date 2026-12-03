@@ -1,0 +1,992 @@
+[
+  {
+    "context": "Una aplicación de banca debe avisar a varios módulos (correo, auditoría, reportes) cuando cambia el saldo de una cuenta.",
+    "text": "¿Qué patrón de diseño permite notificar automáticamente a varios objetos cuando cambia el estado de otro?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Observer"
+      },
+      {
+        "id": "B",
+        "text": "Singleton"
+      },
+      {
+        "id": "C",
+        "text": "Builder"
+      },
+      {
+        "id": "D",
+        "text": "Adapter"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "Observer define una dependencia uno a muchos: cuando el sujeto cambia, todos sus observadores son notificados.",
+    "bibliography": "Gamma, E. et al. Design Patterns: Elements of Reusable Object-Oriented Software. Addison-Wesley, 1994.",
+    "competency": "Diseño de software",
+    "topic": "Patrones de diseño",
+    "subtopic": "Patrones de comportamiento",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Un equipo divide un monolito en microservicios y necesita que cada uno evolucione y escale de forma independiente.",
+    "text": "¿Qué principio de DDD ayuda a definir los límites de cada microservicio?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Contexto delimitado (Bounded Context)"
+      },
+      {
+        "id": "B",
+        "text": "Herencia múltiple"
+      },
+      {
+        "id": "C",
+        "text": "Normalización de tablas"
+      },
+      {
+        "id": "D",
+        "text": "Programación estructurada"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "Un bounded context delimita un modelo y su lenguaje ubicuo, lo que da un límite natural para un servicio.",
+    "bibliography": "Evans, E. Domain-Driven Design. Addison-Wesley, 2003.",
+    "competency": "Diseño de software",
+    "topic": "Arquitectura de software",
+    "subtopic": "Microservicios",
+    "difficulty": "ALTO",
+    "authorId": 2
+  },
+  {
+    "context": "En una base de datos relacional se repite el nombre del cliente en cada fila de la tabla de pedidos.",
+    "text": "¿Qué forma normal elimina las dependencias transitivas entre atributos no clave?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Tercera forma normal"
+      },
+      {
+        "id": "B",
+        "text": "Primera forma normal"
+      },
+      {
+        "id": "C",
+        "text": "Segunda forma normal"
+      },
+      {
+        "id": "D",
+        "text": "Forma normal de dominio"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "La 3FN exige que ningún atributo no clave dependa transitivamente de la clave primaria.",
+    "bibliography": "Elmasri, R. y Navathe, S. Fundamentos de Sistemas de Bases de Datos. Pearson, 2016.",
+    "competency": "Bases de datos",
+    "topic": "Modelo relacional",
+    "subtopic": "Normalización",
+    "difficulty": "BAJO",
+    "authorId": 3
+  },
+  {
+    "context": "Un sistema de pagos debe integrar una pasarela externa cuya interfaz no coincide con la que espera el resto de la aplicación, y no es posible modificar el código de la pasarela.",
+    "text": "¿Qué patrón de diseño permite que las dos interfaces incompatibles trabajen juntas?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Decorator"
+      },
+      {
+        "id": "B",
+        "text": "Adapter"
+      },
+      {
+        "id": "C",
+        "text": "Prototype"
+      },
+      {
+        "id": "D",
+        "text": "Mediator"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "Adapter convierte la interfaz de una clase en otra que el cliente espera, sin modificar la clase adaptada.",
+    "bibliography": "Gamma, E. et al. Design Patterns: Elements of Reusable Object-Oriented Software. Addison-Wesley, 1994.",
+    "competency": "Diseño de software",
+    "topic": "Patrones de diseño",
+    "subtopic": "Patrones estructurales",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "Una clase de reportes calcula los totales, da formato al documento y además lo envía por correo. Cada cambio en el formato obliga a volver a probar el envío.",
+    "text": "¿Qué principio SOLID se está incumpliendo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Principio de sustitución de Liskov"
+      },
+      {
+        "id": "B",
+        "text": "Principio de inversión de dependencias"
+      },
+      {
+        "id": "C",
+        "text": "Principio de responsabilidad única"
+      },
+      {
+        "id": "D",
+        "text": "Principio de segregación de interfaces"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "La clase tiene varias razones para cambiar; el principio de responsabilidad única pide que cada clase tenga una sola.",
+    "bibliography": "Martin, R. C. Clean Architecture. Prentice Hall, 2017.",
+    "competency": "Diseño de software",
+    "topic": "Principios de diseño",
+    "subtopic": "SOLID",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "Un servicio de revisión debe poder cambiar su base de datos y su mensajería sin tocar las reglas de negocio. El equipo define interfaces en el dominio y las implementa en la infraestructura.",
+    "text": "¿Cómo se llaman esas interfaces y sus implementaciones en la arquitectura hexagonal?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Controladores y vistas"
+      },
+      {
+        "id": "B",
+        "text": "Entidades y agregados"
+      },
+      {
+        "id": "C",
+        "text": "Fachadas y proxies"
+      },
+      {
+        "id": "D",
+        "text": "Puertos y adaptadores"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "En la arquitectura hexagonal el dominio expone puertos y la infraestructura provee los adaptadores que los implementan, de modo que las dependencias apuntan hacia el dominio.",
+    "bibliography": "Martin, R. C. Clean Architecture. Prentice Hall, 2017.",
+    "competency": "Diseño de software",
+    "topic": "Arquitectura de software",
+    "subtopic": "Arquitectura hexagonal",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Un microservicio llama a otro que está caído. Las peticiones se acumulan esperando respuesta y terminan agotando los hilos del servicio que llama.",
+    "text": "¿Qué patrón evita que el fallo de un servicio se propague en cascada?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Circuit Breaker"
+      },
+      {
+        "id": "B",
+        "text": "Singleton"
+      },
+      {
+        "id": "C",
+        "text": "Template Method"
+      },
+      {
+        "id": "D",
+        "text": "Flyweight"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "Circuit Breaker corta las llamadas a un servicio que falla repetidamente y responde de inmediato, lo que protege los recursos del servicio que llama.",
+    "bibliography": "Newman, S. Building Microservices. O'Reilly, 2021.",
+    "competency": "Diseño de software",
+    "topic": "Arquitectura de software",
+    "subtopic": "Resiliencia",
+    "difficulty": "ALTO",
+    "authorId": 3
+  },
+  {
+    "context": "Una tienda en línea aplica descuentos distintos según la temporada. Hoy la lógica está en una cadena de condicionales que crece con cada promoción nueva.",
+    "text": "¿Qué patrón permite añadir un descuento nuevo sin modificar el código que lo usa?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Memento"
+      },
+      {
+        "id": "B",
+        "text": "Bridge"
+      },
+      {
+        "id": "C",
+        "text": "Strategy"
+      },
+      {
+        "id": "D",
+        "text": "Composite"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "Strategy encapsula cada algoritmo en su propia clase tras una interfaz común, por lo que se agregan variantes sin tocar al cliente.",
+    "bibliography": "Gamma, E. et al. Design Patterns: Elements of Reusable Object-Oriented Software. Addison-Wesley, 1994.",
+    "competency": "Diseño de software",
+    "topic": "Patrones de diseño",
+    "subtopic": "Patrones de comportamiento",
+    "difficulty": "MEDIO",
+    "authorId": 3
+  },
+  {
+    "context": "En un sistema de pedidos, una orden y sus líneas deben guardarse y validarse siempre juntas; ninguna otra parte del sistema debe modificar una línea directamente.",
+    "text": "En diseño guiado por el dominio, ¿qué concepto agrupa esos objetos bajo una única raíz de consistencia?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Servicio de aplicación"
+      },
+      {
+        "id": "B",
+        "text": "Agregado"
+      },
+      {
+        "id": "C",
+        "text": "Objeto de transferencia de datos"
+      },
+      {
+        "id": "D",
+        "text": "Repositorio"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "Un agregado es un grupo de objetos que se trata como una unidad de consistencia y solo se accede a través de su raíz.",
+    "bibliography": "Evans, E. Domain-Driven Design. Addison-Wesley, 2003.",
+    "competency": "Diseño de software",
+    "topic": "Diseño guiado por el dominio",
+    "subtopic": "Agregados",
+    "difficulty": "ALTO",
+    "authorId": 2
+  },
+  {
+    "context": "En el documento de requisitos de un sistema académico aparece la frase: 'El sistema debe responder en menos de dos segundos al consultar las notas'.",
+    "text": "¿Qué tipo de requisito describe esa frase?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Requisito funcional"
+      },
+      {
+        "id": "B",
+        "text": "Regla de negocio"
+      },
+      {
+        "id": "C",
+        "text": "Requisito de dominio"
+      },
+      {
+        "id": "D",
+        "text": "Requisito no funcional"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "Describe una restricción de rendimiento sobre cómo se presta el servicio, no una función; es un requisito no funcional.",
+    "bibliography": "Sommerville, I. Ingeniería de Software. Pearson, 2011.",
+    "competency": "Ingeniería de requisitos",
+    "topic": "Tipos de requisitos",
+    "subtopic": "Requisitos no funcionales",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "Un equipo ágil escribe: 'Como autor quiero enviar una pregunta a revisión para que sea evaluada por pares'. El dueño del producto pregunta cómo sabrá que está terminada.",
+    "text": "¿Qué elemento le falta a la historia de usuario para poder verificarla?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Criterios de aceptación"
+      },
+      {
+        "id": "B",
+        "text": "Diagrama de clases"
+      },
+      {
+        "id": "C",
+        "text": "Estimación en horas"
+      },
+      {
+        "id": "D",
+        "text": "Plan de despliegue"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "Los criterios de aceptación definen las condiciones observables que deben cumplirse para dar la historia por terminada.",
+    "bibliography": "Wiegers, K. y Beatty, J. Software Requirements. Microsoft Press, 2013.",
+    "competency": "Ingeniería de requisitos",
+    "topic": "Historias de usuario",
+    "subtopic": "Criterios de aceptación",
+    "difficulty": "BAJO",
+    "authorId": 3
+  },
+  {
+    "context": "Durante el levantamiento de requisitos, dos áreas de una empresa describen de forma contradictoria cómo se aprueba una compra.",
+    "text": "¿Qué técnica es la más adecuada para resolver la contradicción con todos los interesados presentes?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Análisis de documentos"
+      },
+      {
+        "id": "B",
+        "text": "Taller de requisitos"
+      },
+      {
+        "id": "C",
+        "text": "Encuesta en línea"
+      },
+      {
+        "id": "D",
+        "text": "Observación pasiva"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "Un taller reúne a los interesados con un moderador, lo que permite exponer los conflictos y negociar un acuerdo en la misma sesión.",
+    "bibliography": "Wiegers, K. y Beatty, J. Software Requirements. Microsoft Press, 2013.",
+    "competency": "Ingeniería de requisitos",
+    "topic": "Elicitación",
+    "subtopic": "Técnicas de elicitación",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Un requisito dice: 'El sistema debe ser fácil de usar'. El equipo de pruebas indica que no sabe cómo comprobarlo.",
+    "text": "¿Qué característica de calidad de un requisito no se está cumpliendo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Trazabilidad"
+      },
+      {
+        "id": "B",
+        "text": "Completitud"
+      },
+      {
+        "id": "C",
+        "text": "Verificabilidad"
+      },
+      {
+        "id": "D",
+        "text": "Consistencia"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "Un requisito es verificable cuando existe un procedimiento finito para comprobar que se cumple; 'fácil de usar' no tiene una medida.",
+    "bibliography": "Sommerville, I. Ingeniería de Software. Pearson, 2011.",
+    "competency": "Ingeniería de requisitos",
+    "topic": "Calidad de requisitos",
+    "subtopic": "Verificabilidad",
+    "difficulty": "MEDIO",
+    "authorId": 3
+  },
+  {
+    "context": "A mitad de un proyecto el cliente pide cambiar una regla de cálculo. El equipo necesita saber qué casos de prueba, clases y documentos se ven afectados.",
+    "text": "¿Qué artefacto permite determinar el impacto de ese cambio?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Diagrama de Gantt"
+      },
+      {
+        "id": "B",
+        "text": "Acta de constitución"
+      },
+      {
+        "id": "C",
+        "text": "Tablero Kanban"
+      },
+      {
+        "id": "D",
+        "text": "Matriz de trazabilidad"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "La matriz de trazabilidad relaciona cada requisito con el diseño, el código y las pruebas que lo realizan, por lo que muestra qué se ve afectado.",
+    "bibliography": "Pressman, R. Ingeniería del Software: un enfoque práctico. McGraw-Hill, 2010.",
+    "competency": "Ingeniería de requisitos",
+    "topic": "Gestión de requisitos",
+    "subtopic": "Trazabilidad",
+    "difficulty": "ALTO",
+    "authorId": 2
+  },
+  {
+    "context": "Una transferencia bancaria resta dinero de una cuenta y lo suma en otra. Si el servidor falla entre las dos operaciones, el dinero no debe perderse.",
+    "text": "¿Qué propiedad de las transacciones garantiza que se ejecuten las dos operaciones o ninguna?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Aislamiento"
+      },
+      {
+        "id": "B",
+        "text": "Atomicidad"
+      },
+      {
+        "id": "C",
+        "text": "Durabilidad"
+      },
+      {
+        "id": "D",
+        "text": "Consistencia"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "La atomicidad asegura que una transacción se ejecuta por completo o no deja ningún efecto.",
+    "bibliography": "Elmasri, R. y Navathe, S. Fundamentos de Sistemas de Bases de Datos. Pearson, 2016.",
+    "competency": "Bases de datos",
+    "topic": "Transacciones",
+    "subtopic": "Propiedades ACID",
+    "difficulty": "BAJO",
+    "authorId": 3
+  },
+  {
+    "context": "Una consulta que busca clientes por número de documento tarda varios segundos porque recorre toda la tabla, que tiene millones de filas.",
+    "text": "¿Qué estructura conviene crear para acelerar esa búsqueda?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Una vista"
+      },
+      {
+        "id": "B",
+        "text": "Un disparador"
+      },
+      {
+        "id": "C",
+        "text": "Un índice sobre la columna del documento"
+      },
+      {
+        "id": "D",
+        "text": "Un procedimiento almacenado"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "Un índice permite localizar las filas sin recorrer toda la tabla, a costa de espacio y de un costo adicional al escribir.",
+    "bibliography": "Elmasri, R. y Navathe, S. Fundamentos de Sistemas de Bases de Datos. Pearson, 2016.",
+    "competency": "Bases de datos",
+    "topic": "Optimización",
+    "subtopic": "Índices",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "Se necesita un listado de todos los clientes con el total de sus pedidos, incluidos los clientes que todavía no han hecho ninguno.",
+    "text": "¿Qué tipo de combinación entre las tablas de clientes y pedidos produce ese resultado?",
+    "options": [
+      {
+        "id": "A",
+        "text": "LEFT JOIN desde clientes"
+      },
+      {
+        "id": "B",
+        "text": "INNER JOIN"
+      },
+      {
+        "id": "C",
+        "text": "CROSS JOIN"
+      },
+      {
+        "id": "D",
+        "text": "RIGHT JOIN desde clientes"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "LEFT JOIN conserva todas las filas de la tabla izquierda aunque no tengan coincidencia en la derecha.",
+    "bibliography": "Elmasri, R. y Navathe, S. Fundamentos de Sistemas de Bases de Datos. Pearson, 2016.",
+    "competency": "Bases de datos",
+    "topic": "Lenguaje SQL",
+    "subtopic": "Combinaciones",
+    "difficulty": "MEDIO",
+    "authorId": 3
+  },
+  {
+    "context": "Dos usuarios leen el mismo saldo, cada uno le resta un valor y lo guarda. Al final solo queda reflejada una de las dos restas.",
+    "text": "¿Cómo se llama esta anomalía de concurrencia?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Lectura sucia"
+      },
+      {
+        "id": "B",
+        "text": "Lectura fantasma"
+      },
+      {
+        "id": "C",
+        "text": "Interbloqueo"
+      },
+      {
+        "id": "D",
+        "text": "Actualización perdida"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "En la actualización perdida dos transacciones leen el mismo valor y la segunda escritura sobrescribe a la primera.",
+    "bibliography": "Elmasri, R. y Navathe, S. Fundamentos de Sistemas de Bases de Datos. Pearson, 2016.",
+    "competency": "Bases de datos",
+    "topic": "Transacciones",
+    "subtopic": "Control de concurrencia",
+    "difficulty": "ALTO",
+    "authorId": 2
+  },
+  {
+    "context": "En un sistema de microservicios cada servicio tiene su propia base de datos. Un reporte necesita datos de pedidos y de clientes, que pertenecen a servicios distintos.",
+    "text": "¿Qué enfoque respeta la independencia de los servicios?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Dar al servicio de reportes acceso directo a las dos bases de datos"
+      },
+      {
+        "id": "B",
+        "text": "Componer la respuesta con las API o los eventos de cada servicio"
+      },
+      {
+        "id": "C",
+        "text": "Unificar las dos bases en un solo esquema compartido"
+      },
+      {
+        "id": "D",
+        "text": "Copiar manualmente las tablas cada noche con un script del administrador"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "Con una base por servicio los datos de otro servicio se obtienen por su API o por sus eventos; el acceso directo acopla los servicios al esquema ajeno.",
+    "bibliography": "Newman, S. Building Microservices. O'Reilly, 2021.",
+    "competency": "Bases de datos",
+    "topic": "Diseño de datos",
+    "subtopic": "Base de datos por servicio",
+    "difficulty": "ALTO",
+    "authorId": 3
+  },
+  {
+    "context": "Un programa necesita buscar un valor dentro de un arreglo de un millón de enteros que ya está ordenado.",
+    "text": "¿Qué algoritmo de búsqueda es el más eficiente en este caso?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Búsqueda lineal"
+      },
+      {
+        "id": "B",
+        "text": "Búsqueda en anchura"
+      },
+      {
+        "id": "C",
+        "text": "Búsqueda binaria"
+      },
+      {
+        "id": "D",
+        "text": "Búsqueda por interpolación inversa"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "La búsqueda binaria descarta la mitad del arreglo en cada paso y tiene complejidad logarítmica, frente a la lineal de recorrerlo completo.",
+    "bibliography": "Cormen, T. et al. Introduction to Algorithms. MIT Press, 2009.",
+    "competency": "Programación",
+    "topic": "Algoritmos",
+    "subtopic": "Búsqueda",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "Un navegador web debe implementar el botón 'atrás', que regresa siempre a la última página visitada.",
+    "text": "¿Qué estructura de datos modela directamente ese comportamiento?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Cola"
+      },
+      {
+        "id": "B",
+        "text": "Árbol binario"
+      },
+      {
+        "id": "C",
+        "text": "Tabla hash"
+      },
+      {
+        "id": "D",
+        "text": "Pila"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "Una pila sigue la política último en entrar, primero en salir, que es justo el orden en que se regresa por el historial.",
+    "bibliography": "Cormen, T. et al. Introduction to Algorithms. MIT Press, 2009.",
+    "competency": "Programación",
+    "topic": "Estructuras de datos",
+    "subtopic": "Pilas y colas",
+    "difficulty": "BAJO",
+    "authorId": 3
+  },
+  {
+    "context": "Un método recorre una lista de n elementos y, por cada uno, vuelve a recorrer la lista completa para compararlo con los demás.",
+    "text": "¿Cuál es la complejidad temporal del método en el peor caso?",
+    "options": [
+      {
+        "id": "A",
+        "text": "O(n²)"
+      },
+      {
+        "id": "B",
+        "text": "O(n)"
+      },
+      {
+        "id": "C",
+        "text": "O(log n)"
+      },
+      {
+        "id": "D",
+        "text": "O(n log n)"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "Dos recorridos anidados sobre los n elementos realizan del orden de n por n operaciones.",
+    "bibliography": "Cormen, T. et al. Introduction to Algorithms. MIT Press, 2009.",
+    "competency": "Programación",
+    "topic": "Algoritmos",
+    "subtopic": "Complejidad",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Una clase Vehiculo define el método calcularPeaje. Las clases Moto y Camion lo redefinen, y el programa los invoca a través de una variable de tipo Vehiculo.",
+    "text": "¿Qué mecanismo de la orientación a objetos decide en ejecución qué versión del método se llama?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Encapsulamiento"
+      },
+      {
+        "id": "B",
+        "text": "Polimorfismo"
+      },
+      {
+        "id": "C",
+        "text": "Sobrecarga"
+      },
+      {
+        "id": "D",
+        "text": "Composición"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "El polimorfismo permite que una referencia del tipo base ejecute el método redefinido por el tipo real del objeto.",
+    "bibliography": "Martin, R. C. Código limpio. Anaya Multimedia, 2012.",
+    "competency": "Programación",
+    "topic": "Programación orientada a objetos",
+    "subtopic": "Polimorfismo",
+    "difficulty": "MEDIO",
+    "authorId": 3
+  },
+  {
+    "context": "Un equipo escribe primero una prueba que falla, luego el código mínimo para que pase y por último mejora el diseño sin cambiar el comportamiento.",
+    "text": "¿Cómo se llama esta práctica de desarrollo?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Integración continua"
+      },
+      {
+        "id": "B",
+        "text": "Programación en parejas"
+      },
+      {
+        "id": "C",
+        "text": "Desarrollo guiado por pruebas (TDD)"
+      },
+      {
+        "id": "D",
+        "text": "Revisión de código"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "TDD repite el ciclo rojo, verde y refactorización: la prueba se escribe antes que el código que la satisface.",
+    "bibliography": "Martin, R. C. Código limpio. Anaya Multimedia, 2012.",
+    "competency": "Programación",
+    "topic": "Calidad del código",
+    "subtopic": "Pruebas unitarias",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Una aplicación web arma una consulta SQL concatenando el texto que el usuario escribe en el formulario de inicio de sesión.",
+    "text": "¿Qué medida evita que ese texto se interprete como parte de la consulta?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Ocultar el campo con CSS"
+      },
+      {
+        "id": "B",
+        "text": "Validar el formulario solo en el navegador"
+      },
+      {
+        "id": "C",
+        "text": "Cifrar la base de datos"
+      },
+      {
+        "id": "D",
+        "text": "Usar consultas parametrizadas"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "En una consulta parametrizada los datos se envían separados del texto SQL, por lo que no pueden alterar su estructura.",
+    "bibliography": "OWASP Foundation. OWASP Top 10: 2021.",
+    "competency": "Programación",
+    "topic": "Programación segura",
+    "subtopic": "Inyección SQL",
+    "difficulty": "ALTO",
+    "authorId": 3
+  },
+  {
+    "context": "Una aplicación de transferencia de archivos necesita que todos los datos lleguen completos y en el mismo orden en que se enviaron.",
+    "text": "¿Qué protocolo de la capa de transporte ofrece esa garantía?",
+    "options": [
+      {
+        "id": "A",
+        "text": "UDP"
+      },
+      {
+        "id": "B",
+        "text": "TCP"
+      },
+      {
+        "id": "C",
+        "text": "ICMP"
+      },
+      {
+        "id": "D",
+        "text": "ARP"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "TCP es orientado a conexión: confirma la entrega, retransmite lo perdido y ordena los segmentos.",
+    "bibliography": "Kurose, J. y Ross, K. Redes de computadoras: un enfoque descendente. Pearson, 2017.",
+    "competency": "Redes y comunicaciones",
+    "topic": "Capa de transporte",
+    "subtopic": "TCP y UDP",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "Un usuario escribe la dirección de un sitio web en el navegador. Antes de conectarse, el equipo necesita conocer la dirección IP del servidor.",
+    "text": "¿Qué servicio traduce el nombre del sitio a una dirección IP?",
+    "options": [
+      {
+        "id": "A",
+        "text": "DNS"
+      },
+      {
+        "id": "B",
+        "text": "DHCP"
+      },
+      {
+        "id": "C",
+        "text": "NAT"
+      },
+      {
+        "id": "D",
+        "text": "SMTP"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "DNS resuelve nombres de dominio a direcciones IP mediante una jerarquía de servidores.",
+    "bibliography": "Tanenbaum, A. y Wetherall, D. Redes de computadoras. Pearson, 2012.",
+    "competency": "Redes y comunicaciones",
+    "topic": "Capa de aplicación",
+    "subtopic": "Resolución de nombres",
+    "difficulty": "BAJO",
+    "authorId": 3
+  },
+  {
+    "context": "Un cliente consulta una API REST para modificar parcialmente un recurso existente y el servidor responde que el recurso no existe.",
+    "text": "¿Qué código de estado HTTP corresponde a esa respuesta?",
+    "options": [
+      {
+        "id": "A",
+        "text": "201 Created"
+      },
+      {
+        "id": "B",
+        "text": "401 Unauthorized"
+      },
+      {
+        "id": "C",
+        "text": "404 Not Found"
+      },
+      {
+        "id": "D",
+        "text": "500 Internal Server Error"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "404 indica que el servidor no encontró el recurso solicitado; 401 se refiere a la falta de autenticación y 500 a un fallo del servidor.",
+    "bibliography": "Kurose, J. y Ross, K. Redes de computadoras: un enfoque descendente. Pearson, 2017.",
+    "competency": "Redes y comunicaciones",
+    "topic": "Capa de aplicación",
+    "subtopic": "Protocolo HTTP",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Una API recibe un token JWT firmado con RS256. El servidor valida la firma con la llave pública del emisor antes de aceptar la petición.",
+    "text": "¿Qué garantiza esa verificación de la firma?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Que el contenido del token viaja cifrado"
+      },
+      {
+        "id": "B",
+        "text": "Que el usuario tiene permiso sobre el recurso"
+      },
+      {
+        "id": "C",
+        "text": "Que el token no puede ser copiado por un tercero"
+      },
+      {
+        "id": "D",
+        "text": "Que el token fue emitido por quien tiene la llave privada y no fue alterado"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "La firma asegura la autenticidad y la integridad del token. No cifra su contenido ni decide la autorización, que se evalúa aparte.",
+    "bibliography": "OWASP Foundation. OWASP Top 10: 2021.",
+    "competency": "Redes y comunicaciones",
+    "topic": "Seguridad en redes",
+    "subtopic": "Autenticación con tokens",
+    "difficulty": "ALTO",
+    "authorId": 3
+  },
+  {
+    "context": "Un equipo Scrum termina un sprint y se reúne para analizar qué funcionó, qué no y qué va a cambiar en su forma de trabajar.",
+    "text": "¿Cómo se llama este evento de Scrum?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Retrospectiva del sprint"
+      },
+      {
+        "id": "B",
+        "text": "Revisión del sprint"
+      },
+      {
+        "id": "C",
+        "text": "Planificación del sprint"
+      },
+      {
+        "id": "D",
+        "text": "Scrum diario"
+      }
+    ],
+    "correctOptionId": "A",
+    "justification": "La retrospectiva inspecciona cómo trabajó el equipo y acuerda mejoras; la revisión inspecciona el incremento del producto.",
+    "bibliography": "Schwaber, K. y Sutherland, J. La Guía de Scrum. Scrum.org, 2020.",
+    "competency": "Gestión de proyectos",
+    "topic": "Marcos ágiles",
+    "subtopic": "Scrum",
+    "difficulty": "BAJO",
+    "authorId": 2
+  },
+  {
+    "context": "En el cronograma de un proyecto, una actividad se retrasa tres días y la fecha de entrega final se corre exactamente tres días.",
+    "text": "¿Qué indica esto sobre la actividad retrasada?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Que tiene holgura suficiente"
+      },
+      {
+        "id": "B",
+        "text": "Que pertenece a la ruta crítica"
+      },
+      {
+        "id": "C",
+        "text": "Que puede ejecutarse en paralelo"
+      },
+      {
+        "id": "D",
+        "text": "Que es un hito del proyecto"
+      }
+    ],
+    "correctOptionId": "B",
+    "justification": "Las actividades de la ruta crítica no tienen holgura: cualquier retraso en ellas retrasa todo el proyecto.",
+    "bibliography": "Project Management Institute. Guía del PMBOK. PMI, 2017.",
+    "competency": "Gestión de proyectos",
+    "topic": "Planificación",
+    "subtopic": "Ruta crítica",
+    "difficulty": "MEDIO",
+    "authorId": 3
+  },
+  {
+    "context": "Antes de iniciar un proyecto, el equipo identifica que el único desarrollador que conoce el sistema antiguo podría retirarse, y decide documentarlo y capacitar a otro integrante.",
+    "text": "¿Qué estrategia de respuesta al riesgo está aplicando?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Aceptar"
+      },
+      {
+        "id": "B",
+        "text": "Transferir"
+      },
+      {
+        "id": "C",
+        "text": "Mitigar"
+      },
+      {
+        "id": "D",
+        "text": "Explotar"
+      }
+    ],
+    "correctOptionId": "C",
+    "justification": "Mitigar consiste en actuar por adelantado para reducir la probabilidad o el impacto de un riesgo.",
+    "bibliography": "Project Management Institute. Guía del PMBOK. PMI, 2017.",
+    "competency": "Gestión de proyectos",
+    "topic": "Gestión de riesgos",
+    "subtopic": "Respuesta al riesgo",
+    "difficulty": "MEDIO",
+    "authorId": 2
+  },
+  {
+    "context": "Un equipo integra su código varias veces al día. Cada integración compila el proyecto, ejecuta las pruebas y analiza la seguridad de forma automática antes de aceptar el cambio.",
+    "text": "¿Qué enfoque incorpora la seguridad dentro de ese flujo de entrega desde el inicio?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Modelo en cascada"
+      },
+      {
+        "id": "B",
+        "text": "Pruebas de aceptación manuales"
+      },
+      {
+        "id": "C",
+        "text": "Auditoría anual externa"
+      },
+      {
+        "id": "D",
+        "text": "DevSecOps"
+      }
+    ],
+    "correctOptionId": "D",
+    "justification": "DevSecOps integra los controles de seguridad en el canal de integración y entrega continuas, en lugar de dejarlos para una revisión final.",
+    "bibliography": "Newman, S. Building Microservices. O'Reilly, 2021.",
+    "competency": "Gestión de proyectos",
+    "topic": "Entrega de software",
+    "subtopic": "DevSecOps",
+    "difficulty": "ALTO",
+    "authorId": 3
+  }
+]
