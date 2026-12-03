@@ -26,7 +26,7 @@ class LogSanitizerTest {
     @Test
     @DisplayName("También neutraliza tabuladores, escapes de terminal y separadores de línea Unicode")
     void neutralizaCaracteresDeControl() {
-        assertEquals("a_b_c_d_e", LogSanitizer.clean("a\tb\u001Bc d\u0085e"));
+        assertEquals("a_b_c_d_e", LogSanitizer.clean("a\tb\u001Bc\u2028d\u0085e"));
         assertEquals("[uno_dos, tres]", LogSanitizer.clean(List.of("uno\ndos", "tres")));
     }
 

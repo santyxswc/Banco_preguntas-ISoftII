@@ -31,7 +31,7 @@ public final class LogSanitizer {
         for (int i = 0; i < limit; i++) {
             char c = text.charAt(i);
             // Los separadores de línea Unicode (U+2028 y U+2029) también parten líneas en algunos visores
-            safe.append(Character.isISOControl(c) || c == ' ' || c == ' ' ? '_' : c);
+            safe.append(Character.isISOControl(c) || c == '\u2028' || c == '\u2029' ? '_' : c);
         }
         if (truncated) {
             safe.append(TRUNCATED_SUFFIX);

@@ -6,21 +6,24 @@ import co.unicauca.iso2.taller09.lifecycleservice.domain.QuestionState;
 import co.unicauca.iso2.taller09.lifecycleservice.repository.LifecycleRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import co.unicauca.iso2.taller09.lifecycleservice.controller.LifecycleController;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:lifecycle-controller-test;DB_CLOSE_DELAY=-1")
 class LifecycleControllerTest {
@@ -30,6 +33,9 @@ class LifecycleControllerTest {
 
     @Autowired
     private LifecycleRepository lifecycleRepository;
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Test
     void testAprobarPreguntaEnDraftDebeFallar() {
@@ -131,13 +137,10 @@ class LifecycleControllerTest {
     }
 
     @Test
-    void testElServicioNoRespondeCabecerasCors() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setOrigin("http://sitio-ajeno.example");
-
-        ResponseEntity<String> response = restTemplate.exchange("/lifecycle/995", HttpMethod.GET, new HttpEntity<>(headers), String.class);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNull(response.getHeaders().getAccessControlAllowOrigin());
+    void testElServicioNoRespondeCabecerasCors() throws Exception {
+        // Con MockMvc: el cliente HTTP del JDK que usa TestRestTemplate descarta la cabecera Origin
+        mockMvc.perform(get("/lifecycle/994").header("Origin", "http://sitio-ajeno.example"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 }
