@@ -15,10 +15,10 @@
 
 Los diagramas están en `diagramas/`: el `.png` sirve para el documento Word y el video, y el `.mmd` (Mermaid) es la fuente editable. Incluye C4 niveles 1 a 3 (`c4-contexto`, `c4-contenedores`, `c4-componentes`), UML de clases y de secuencia (`uml-clases`, `uml-secuencia`), contextos delimitados (`contextos`) y las capturas del Sprint 2 en Jira (`sprint2-jira-lista.png`, `sprint2-jira-resumen.png`).
 
-El documento de entrega del corte 2, que reúne todo esto con las HU, el modelo C4 completo (niveles 1 a 3), los diagramas UML, los patrones GoF y las pruebas, es [`../DOCUMENTO_ARQUITECTURA_CORTE2.md`](../DOCUMENTO_ARQUITECTURA_CORTE2.md) (versión PDF para entregar: [`../DOCUMENTO_ARQUITECTURA_CORTE2.pdf`](../DOCUMENTO_ARQUITECTURA_CORTE2.pdf); fuente Word: [`../DOCUMENTO_ARQUITECTURA_CORTE2.docx`](../DOCUMENTO_ARQUITECTURA_CORTE2.docx)). Video de sustentación: https://youtu.be/B-chmKrIsbY.
 
-Para volver a generar el PDF del corte 3 después de editar el Markdown: [`exportar-pdf.py`](exportar-pdf.py).
 
-Diagramas del corte 3: `c4-contexto-corte3` y `c4-contenedores-corte3` (C4 de la iteración 3 con Keycloak y el JWT), `secuencia-jwt` (flujo de autenticación y autorización), `despliegue-docker` (contenedores, red y volúmenes) y `hexagonal-review-service`. El documento de entrega del corte 3 es [`../DOCUMENTO_ARQUITECTURA_CORTE3.md`](../DOCUMENTO_ARQUITECTURA_CORTE3.md) ([PDF](../DOCUMENTO_ARQUITECTURA_CORTE3.pdf)).
+Diagramas del corte 3: `c4-contexto-corte3` y `c4-contenedores-corte3` (C4 de la iteración 3 con Keycloak y el JWT), `secuencia-jwt` (flujo de autenticación y autorización), `despliegue-docker` (contenedores, red y volúmenes) y `hexagonal-review-service`.
 
 El informe técnico de seguridad (hallazgos, correcciones, verificación y trazabilidad con los issues y pull requests de GitHub) es [`../INFORME_TECNICO_SEGURIDAD.md`](../INFORME_TECNICO_SEGURIDAD.md) ([PDF](../INFORME_TECNICO_SEGURIDAD.pdf)).
+
+Para volver a generar el PDF del informe después de editar el Markdown: [`exportar-pdf.py`](exportar-pdf.py).

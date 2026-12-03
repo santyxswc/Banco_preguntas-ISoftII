@@ -31,4 +31,3 @@ mvn test
 22 pruebas: invariantes del agregado, objetos de valor, entidades de revisión, repositorio en
 memoria y `DominioPuroTest`, que falla si alguna clase del dominio importa Spring, JPA, Hibernate o Lombok.
 
-Documentación del taller: [`../TALLER11_DDD_DOCUMENTACION.md`](../TALLER11_DDD_DOCUMENTACION.md).

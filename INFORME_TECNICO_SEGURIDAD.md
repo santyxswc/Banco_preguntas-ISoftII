@@ -614,7 +614,6 @@ Lo que no se corrigió y por qué. El entorno es académico y se ejecuta en un s
 | Contenedores de terceros sin endurecer | Necesitan capacidades y escritura al arrancar | Imágenes endurecidas del proveedor |
 | Swagger UI público | Facilita la sustentación | Restringirlo por rol |
 | Monolito del corte 1 con contraseñas en texto plano | Código histórico, no se ejecuta en el corte 3 | Retirarlo |
-| El documento del corte 3 (`DOCUMENTO_ARQUITECTURA_CORTE3`) conserva las versiones y salidas del 15 de noviembre | Es la entrega tal como se presentó | — |
 
 No se evaluó la explotabilidad real de cada una de las vulnerabilidades de dependencias: se optó por
 eliminarlas todas mediante la migración.
