@@ -21,6 +21,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
@@ -84,16 +85,31 @@ public class SecurityConfig {
                 .build();
     }
 
-    /** CORS en la cadena de seguridad para que las respuestas 401 y 403 también lleguen al navegador. */
+    /**
+     * CORS en la cadena de seguridad para que las respuestas 401 y 403 también lleguen al navegador.
+     * Solo se aceptan los orígenes, métodos y cabeceras configurados en {@code gateway.cors.*}
+     * (por defecto el frontend en {@code http://localhost:5173}); un preflight que pida otro origen,
+     * método o cabecera se rechaza con 403.
+     */
     @Bean
-    public CorsConfigurationSource corsConfigurationSource(@Value("${FRONTEND_ORIGINS:*}") String origins) {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${gateway.cors.allowed-origins:http://localhost:5173}") String origins,
+            @Value("${gateway.cors.allowed-methods:GET,POST,PUT,OPTIONS}") String methods,
+            @Value("${gateway.cors.allowed-headers:Authorization,Content-Type}") String headers) {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.stream(origins.split(",")).map(String::trim).toList());
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedOriginPatterns(csv(origins));
+        configuration.setAllowedMethods(csv(methods));
+        configuration.setAllowedHeaders(csv(headers));
+        // El token viaja en la cabecera Authorization, no en cookies: no se habilitan credenciales
+        configuration.setAllowCredentials(false);
+        configuration.setMaxAge(Duration.ofMinutes(30));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    private static List<String> csv(String values) {
+        return Arrays.stream(values.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
     }
 
     private static ServerAuthenticationEntryPoint unauthorized() {

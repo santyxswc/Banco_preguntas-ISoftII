@@ -3,6 +3,12 @@ server:
 
 gateway:
   question-uri: ${QUESTION_SERVICE_ROUTE:http://localhost:8081}
+  # CORS: solo el origen del frontend y los métodos y cabeceras que este usa (frontend/public/api.js).
+  # Varios valores se separan con comas; los orígenes admiten patrones (p. ej. https://*.unicauca.edu.co).
+  cors:
+    allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
+    allowed-methods: ${FRONTEND_ALLOWED_METHODS:GET,POST,PUT,OPTIONS}
+    allowed-headers: ${FRONTEND_ALLOWED_HEADERS:Authorization,Content-Type}
 
 # RNF #1: identidad. Keycloak emite los JWT; el gateway los valida y sincroniza el perfil local.
 keycloak:
@@ -37,9 +43,10 @@ spring:
           globalcors:
             cors-configurations:
               '[/**]':
-                allowedOriginPatterns: ${FRONTEND_ORIGINS:*}
-                allowedMethods: GET,POST,PUT,PATCH,DELETE,OPTIONS
-                allowedHeaders: "*"
+                # Misma política que la cadena de seguridad (SecurityConfig.corsConfigurationSource)
+                allowedOriginPatterns: ${gateway.cors.allowed-origins}
+                allowedMethods: ${gateway.cors.allowed-methods}
+                allowedHeaders: ${gateway.cors.allowed-headers}
           routes:
             - id: preguntas
               uri: ${gateway.question-uri}
