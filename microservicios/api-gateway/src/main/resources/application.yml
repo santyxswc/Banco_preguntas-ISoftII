@@ -9,6 +9,13 @@ gateway:
     allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
     allowed-methods: ${FRONTEND_ALLOWED_METHODS:GET,POST,PUT,OPTIONS}
     allowed-headers: ${FRONTEND_ALLOWED_HEADERS:Authorization,Content-Type}
+  # Límite de peticiones por IP a las rutas públicas de inicio de sesión (/api/v1/auth/**), en memoria.
+  # Al superarlo el gateway responde 429 con la cabecera Retry-After.
+  rate-limit:
+    auth:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      max-requests: ${AUTH_RATE_LIMIT_MAX_REQUESTS:20}
+      window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SECONDS:60}
 
 # RNF #1: identidad. Keycloak emite los JWT; el gateway los valida y sincroniza el perfil local.
 keycloak:
