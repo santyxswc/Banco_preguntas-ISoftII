@@ -40,6 +40,19 @@ public record RequestIdentity(Long userId, List<String> roles) {
         return hasRole(Role.ADMINISTRADOR);
     }
 
+    public boolean isReviewer() {
+        return hasRole(Role.REVISOR);
+    }
+
+    /**
+     * Verdadero si puede leer el detalle completo de una pregunta (incluye la respuesta correcta
+     * y su justificación): su autor, un administrador, un revisor o una llamada interna. Un
+     * estudiante, un docente u otro autor no pueden.
+     */
+    public boolean canReadQuestionOf(Long authorId) {
+        return canAccessDataOf(authorId) || isReviewer();
+    }
+
     /** Verdadero si puede ver los datos de {@code ownerId}: es su dueño, un administrador o una llamada interna. */
     public boolean canAccessDataOf(Long ownerId) {
         return isAnonymous() || isAdministrator() || Objects.equals(userId, ownerId);
