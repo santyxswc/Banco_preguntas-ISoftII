@@ -53,6 +53,22 @@ class RequestIdentityTest {
     }
 
     @Test
+    @DisplayName("El detalle de una pregunta lo leen su autor, el administrador, el revisor y las llamadas internas")
+    void quienLeeElDetalleDeUnaPregunta() {
+        assertTrue(RequestIdentity.of(2L, "AUTOR").canReadQuestionOf(2L));
+        assertTrue(RequestIdentity.of(1L, "ADMINISTRADOR").canReadQuestionOf(2L));
+        assertTrue(RequestIdentity.of(4L, "revisor,DOCENTE").canReadQuestionOf(2L));
+        assertTrue(RequestIdentity.of(4L, "REVISOR").isReviewer());
+        assertTrue(RequestIdentity.of(null, null).canReadQuestionOf(2L));
+
+        assertFalse(RequestIdentity.of(3L, "AUTOR,DOCENTE").canReadQuestionOf(2L));
+        assertFalse(RequestIdentity.of(6L, "ESTUDIANTE").canReadQuestionOf(2L));
+        assertFalse(RequestIdentity.of(7L, "DOCENTE").canReadQuestionOf(2L));
+        assertFalse(RequestIdentity.of(8L, null).canReadQuestionOf(2L));
+        assertFalse(RequestIdentity.of(8L, "ESTUDIANTE").canReadQuestionOf(null));
+    }
+
+    @Test
     @DisplayName("Una llamada interna entre servicios no trae identidad y no se restringe")
     void llamadaInternaSinIdentidad() {
         RequestIdentity interna = RequestIdentity.of(null, null);

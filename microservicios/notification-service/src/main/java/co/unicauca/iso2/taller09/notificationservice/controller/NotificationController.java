@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequestMapping("/notifications")
-@CrossOrigin(origins = "*")
 @Tag(name = "Notificaciones", description = "Endpoints para consultar las notificaciones enviadas asíncronamente")
 public class NotificationController {
 

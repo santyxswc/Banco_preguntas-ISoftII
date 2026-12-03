@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/validate")
-@CrossOrigin(origins = "*")
 @Tag(name = "Validación", description = "Endpoints de validación estructural y pedagógica de preguntas (Punto 3 del taller)")
 public class ValidationController {
 

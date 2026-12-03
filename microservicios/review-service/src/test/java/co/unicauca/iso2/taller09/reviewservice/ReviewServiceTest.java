@@ -332,6 +332,32 @@ class ReviewServiceTest {
     }
 
     @Test
+    @DisplayName("R3: las observaciones solo las ven el autor, los revisores de la pregunta y el administrador")
+    void observacionesRestringidas() {
+        service.assignReviewers(PREGUNTA, List.of(REVISOR_A), ADMIN);
+        service.evaluate(PREGUNTA, REVISOR_A, ReviewResult.REJECTED, "Corregir el contexto");
+
+        assertEquals(1, service.observations(PREGUNTA, AUTOR, List.of("AUTOR", "DOCENTE")).size());
+        assertEquals(1, service.observations(PREGUNTA, REVISOR_A, List.of("REVISOR")).size());
+        assertEquals(1, service.observations(PREGUNTA, ADMIN, List.of("administrador")).size());
+        assertEquals(ReviewException.Type.FORBIDDEN, typeOf(() -> service.observations(PREGUNTA, REVISOR_B, List.of("REVISOR"))));
+        assertEquals(ReviewException.Type.FORBIDDEN, typeOf(() -> service.observations(PREGUNTA, REVISOR_C, List.of("AUTOR"))));
+        assertEquals(ReviewException.Type.FORBIDDEN, typeOf(() -> service.observations(PREGUNTA, ESTUDIANTE, null)));
+        assertEquals(ReviewException.Type.NOT_FOUND, typeOf(() -> service.observations(999L, ESTUDIANTE, List.of("ESTUDIANTE"))));
+    }
+
+    @Test
+    @DisplayName("R3: una llamada interna, sin identidad, sigue leyendo las observaciones")
+    void observacionesEnLlamadaInterna() {
+        service.assignReviewers(PREGUNTA, List.of(REVISOR_A), ADMIN);
+        service.evaluate(PREGUNTA, REVISOR_A, ReviewResult.REJECTED, "Corregir el contexto");
+
+        assertEquals(1, service.observations(PREGUNTA, null, List.of()).size());
+        assertEquals(1, service.observations(PREGUNTA).size());
+        assertEquals(ReviewException.Type.VALIDATION, typeOf(() -> service.observations(null, AUTOR, List.of("AUTOR"))));
+    }
+
+    @Test
     @DisplayName("HU-06: una pregunta sin revisores asignados tiene historial vacío")
     void historialSinRondas() {
         QuestionReviewHistory resultado = service.history(PREGUNTA, AUTOR, List.of("AUTOR"));

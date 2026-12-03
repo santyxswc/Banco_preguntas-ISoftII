@@ -65,9 +65,16 @@ public class RevisionController {
     }
 
     @GetMapping("/pregunta/{questionId}")
-    @Operation(summary = "Consultar en solo lectura las observaciones de cada revisor sobre una pregunta")
-    public ResponseEntity<List<ReviewResponse>> observations(@PathVariable Long questionId) {
-        return ResponseEntity.ok(reviewService.observations(questionId).stream().map(ReviewResponse::from).toList());
+    @Operation(summary = "Consultar en solo lectura las observaciones de cada revisor sobre una pregunta",
+            description = "Las leen el autor de la pregunta, los revisores que la tienen o tuvieron asignada y un administrador.")
+    @ApiResponse(responseCode = "200", description = "Observaciones registradas hasta el momento")
+    @ApiResponse(responseCode = "403", description = "Quien consulta no es el autor, un revisor de la pregunta ni un administrador")
+    @ApiResponse(responseCode = "404", description = "La pregunta no existe")
+    public ResponseEntity<List<ReviewResponse>> observations(@PathVariable Long questionId,
+                                                             @RequestHeader(value = IdentityHeaders.USER_ID, required = false) Long userId,
+                                                             @RequestHeader(value = IdentityHeaders.USER_ROLES, required = false) String roles) {
+        return ResponseEntity.ok(reviewService.observations(questionId, userId, rolesOf(roles)).stream()
+                .map(ReviewResponse::from).toList());
     }
 
     @GetMapping("/pregunta/{questionId}/historial")
@@ -83,9 +90,13 @@ public class RevisionController {
                                                          @RequestHeader(value = IdentityHeaders.USER_ID, required = false) Long userId,
                                                          @RequestHeader(value = IdentityHeaders.USER_ROLES, required = false) String roles) {
         Long requester = userId != null ? userId : solicitanteId;
-        List<String> requesterRoles = roles == null || roles.isBlank()
+        return ResponseEntity.ok(ReviewHistoryResponse.from(reviewService.history(questionId, requester, rolesOf(roles))));
+    }
+
+    /** Roles de la cabecera {@code X-User-Roles}, que el gateway envía separados por comas. */
+    private static List<String> rolesOf(String header) {
+        return header == null || header.isBlank()
                 ? List.of()
-                : Arrays.stream(roles.split(",")).map(String::trim).toList();
-        return ResponseEntity.ok(ReviewHistoryResponse.from(reviewService.history(questionId, requester, requesterRoles)));
+                : Arrays.stream(header.split(",")).map(String::trim).toList();
     }
 }

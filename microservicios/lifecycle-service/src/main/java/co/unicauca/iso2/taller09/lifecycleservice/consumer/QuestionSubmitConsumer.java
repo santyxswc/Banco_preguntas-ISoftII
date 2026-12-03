@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.lifecycleservice.consumer;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.constants.RabbitMQConstants;
 import co.unicauca.iso2.taller09.common.enums.OperationStatus;
 import co.unicauca.iso2.taller09.common.enums.QuestionStatus;
@@ -35,7 +36,7 @@ public class QuestionSubmitConsumer {
     @RabbitListener(queues = RabbitMQConstants.QUEUE_QUESTION_SUBMIT)
     public void handleSubmitQuestionForReview(SubmitQuestionForReview command) {
         log.info(">>> [LIFECYCLE-SERVICE] Consumido comando SubmitQuestionForReview desde RabbitMQ: operationId={}, questionId={}",
-                command.getOperationId(), command.getQuestionId());
+                LogSanitizer.clean(command.getOperationId()), command.getQuestionId());
 
         OperationResult operation = new OperationResult(
                 command.getOperationId(),
@@ -73,6 +74,6 @@ public class QuestionSubmitConsumer {
                 command.getRequestedBy(), command.getVersion(), LocalDateTime.now()));
 
         log.info("<<< [LIFECYCLE-SERVICE] Transición exitosa a PENDING_REVIEW para questionId={}. Operación {} marcada como COMPLETED",
-                command.getQuestionId(), command.getOperationId());
+                command.getQuestionId(), LogSanitizer.clean(command.getOperationId()));
     }
 }

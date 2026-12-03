@@ -11,6 +11,7 @@ import co.unicauca.iso2.taller09.questionservice.application.QuestionAuthoringFa
 import co.unicauca.iso2.taller09.questionservice.client.LifecycleClient;
 import co.unicauca.iso2.taller09.questionservice.domain.PageResult;
 import co.unicauca.iso2.taller09.questionservice.domain.Question;
+import co.unicauca.iso2.taller09.questionservice.domain.QuestionException;
 import co.unicauca.iso2.taller09.questionservice.domain.QuestionFilter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,16 +28,24 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * API REST del contexto de Autoría (HU-01, HU-02 y HU-03). Expuesta por el API Gateway
  * en {@code /api/v1/preguntas}. Solo traduce HTTP; la lógica está en {@link QuestionAuthoringFacade}.
+ * <p>
+ * No declara CORS: el navegador nunca llega a este servicio, solo al gateway, que es quien lo gestiona.
+ * La identidad llega en las cabeceras {@code X-User-*} que fija el gateway; una petición sin ellas
+ * es una llamada interna entre servicios.
  */
 @RestController
 @RequestMapping("/questions")
-@CrossOrigin(origins = "*")
 @Tag(name = "Preguntas", description = "Creación, edición, listado paginado y envío a revisión de preguntas")
 public class QuestionController {
+
+    /** Los operationId son UUID generados por el servicio; se acota el formato antes de usarlos. */
+    private static final Pattern OPERATION_ID = Pattern.compile("[A-Za-z0-9-]{1,64}");
 
     private final QuestionAuthoringFacade facade;
     private final LifecycleClient lifecycleClient;
@@ -48,15 +57,18 @@ public class QuestionController {
 
     @PostMapping
     @Operation(summary = "Crear pregunta (HU-01)",
-            description = "Valida síncronamente con validation-service. Si es válida la guarda en DRAFT (201); si no, responde 400 con la lista de errores.")
+            description = "Valida síncronamente con validation-service. Si es válida la guarda en DRAFT (201); si no, responde 400 con la lista de errores. "
+                    + "El autor es siempre el usuario autenticado: el authorId del cuerpo solo se usa en llamadas internas sin identidad.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Pregunta validada y creada en DRAFT",
                     content = @Content(schema = @Schema(implementation = CreateQuestionResponse.class))),
             @ApiResponse(responseCode = "400", description = "Error de validación estructural", content = @Content),
             @ApiResponse(responseCode = "503", description = "validation-service no responde", content = @Content)
     })
-    public ResponseEntity<CreateQuestionResponse> createQuestion(@RequestBody CreateQuestionRequest request) {
-        Question saved = facade.create(request);
+    public ResponseEntity<CreateQuestionResponse> createQuestion(
+            @RequestBody CreateQuestionRequest request,
+            @RequestHeader(value = IdentityHeaders.USER_ID, required = false) Long userId) {
+        Question saved = facade.create(request, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(new CreateQuestionResponse(
                 saved.getId(), saved.getStatus().name(), "Pregunta validada y persistida exitosamente en estado DRAFT"));
     }
@@ -102,28 +114,47 @@ public class QuestionController {
 
     @GetMapping("/operations/{operationId}")
     @Operation(summary = "Consultar el resultado de una operación asíncrona",
-            description = "Permite saber si lifecycle-service completó o rechazó el envío a revisión.")
+            description = "Permite saber si lifecycle-service completó o rechazó el envío a revisión. "
+                    + "Solo la consultan el autor de la pregunta o un administrador.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Estado de la operación",
                     content = @Content(schema = @Schema(implementation = OperationResultDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Identificador de operación mal formado", content = @Content),
+            @ApiResponse(responseCode = "403", description = "La operación es de una pregunta ajena", content = @Content),
             @ApiResponse(responseCode = "404", description = "Operación aún no registrada o inexistente", content = @Content)
     })
-    public ResponseEntity<?> checkOperationStatus(@PathVariable String operationId) {
-        return lifecycleClient.operation(operationId)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(Map.of("message", "Operación no encontrada", "operationId", operationId)));
+    public ResponseEntity<?> checkOperationStatus(
+            @PathVariable String operationId,
+            @RequestHeader(value = IdentityHeaders.USER_ID, required = false) Long userId,
+            @RequestHeader(value = IdentityHeaders.USER_ROLES, required = false) String roles) {
+        if (!OPERATION_ID.matcher(operationId).matches()) {
+            throw QuestionException.badRequest("El identificador de la operación no es válido");
+        }
+        Optional<OperationResultDTO> operation = lifecycleClient.operation(operationId);
+        if (operation.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Operación no encontrada", "operationId", operationId));
+        }
+        // Autorización por dato: la operación pertenece a la pregunta sobre la que se lanzó
+        facade.requireOwnerOf(operation.get().getQuestionId(), RequestIdentity.of(userId, roles));
+        return ResponseEntity.ok(operation.get());
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Obtener el detalle de una pregunta con su estado actual y color")
+    @Operation(summary = "Obtener el detalle de una pregunta con su estado actual y color",
+            description = "Incluye la respuesta correcta y la justificación, por eso solo lo leen el autor de la "
+                    + "pregunta, un administrador o un revisor.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Pregunta encontrada",
                     content = @Content(schema = @Schema(implementation = QuestionDTO.class))),
+            @ApiResponse(responseCode = "403", description = "Quien consulta no es el autor, un administrador ni un revisor", content = @Content),
             @ApiResponse(responseCode = "404", description = "La pregunta no existe", content = @Content)
     })
-    public ResponseEntity<QuestionDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(facade.findById(id));
+    public ResponseEntity<QuestionDTO> getById(
+            @PathVariable Long id,
+            @RequestHeader(value = IdentityHeaders.USER_ID, required = false) Long userId,
+            @RequestHeader(value = IdentityHeaders.USER_ROLES, required = false) String roles) {
+        return ResponseEntity.ok(facade.findById(id, RequestIdentity.of(userId, roles)));
     }
 
     @GetMapping

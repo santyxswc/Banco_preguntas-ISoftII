@@ -11,6 +11,18 @@ import java.util.Locale;
 public record QuestionFilter(Long authorId, QuestionStatus status, String competency, String topic,
                              String difficulty, String keyword) {
 
+    /** Longitud máxima de un filtro de texto; ningún valor legítimo del catálogo se acerca. */
+    public static final int MAX_TEXT_LENGTH = 200;
+
+    /** Rechaza con 400 los filtros de texto desmesurados antes de llevarlos a la consulta. */
+    public void requireBounded() {
+        for (String text : new String[]{competency, topic, difficulty, keyword}) {
+            if (text != null && text.length() > MAX_TEXT_LENGTH) {
+                throw QuestionException.badRequest("Los filtros de texto admiten máximo " + MAX_TEXT_LENGTH + " caracteres");
+            }
+        }
+    }
+
     public static QuestionFilter none() {
         return new QuestionFilter(null, null, null, null, null, null);
     }
