@@ -9,7 +9,7 @@ import co.unicauca.iso2.taller09.reviewservice.domain.port.ReviewEventPublisher;
 import co.unicauca.iso2.taller09.reviewservice.domain.port.ReviewRepository;
 import co.unicauca.iso2.taller09.reviewservice.domain.port.ReviewerDirectory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
@@ -24,8 +24,8 @@ public class ReviewServiceConfig {
                                      @Value("${services.http.connect-timeout-ms:2000}") long connectTimeout,
                                      @Value("${services.http.read-timeout-ms:3000}") long readTimeout) {
         return builder
-                .setConnectTimeout(Duration.ofMillis(connectTimeout))
-                .setReadTimeout(Duration.ofMillis(readTimeout))
+                .connectTimeout(Duration.ofMillis(connectTimeout))
+                .readTimeout(Duration.ofMillis(readTimeout))
                 .build();
     }
 

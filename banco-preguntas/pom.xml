@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.4</version>
+        <version>4.1.3</version>
         <relativePath/>
     </parent>
 
@@ -23,9 +23,8 @@
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <flyway.version>10.15.0</flyway.version>
         <jakarta.mail.version>2.0.3</jakarta.mail.version>
-        <springdoc.version>2.6.0</springdoc.version>
+        <springdoc.version>3.2.0</springdoc.version>
     </properties>
 
     <dependencies>
@@ -33,7 +32,7 @@
         <!-- Spring Boot Web (API REST) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
         <!-- Springdoc OpenAPI / Swagger UI -->
@@ -55,8 +54,21 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Spring Boot 4: MockMvc y @WebMvcTest viven en su propio starter de pruebas -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Spring Boot 4: @DataJpaTest vive en su propio starter de pruebas -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 
-        <!-- Flyway: migraciones del esquema de base de datos -->
+        <!-- Flyway: migraciones del esquema de base de datos. Se ejecuta por código (ConexionPostgres), por eso
+             no se añade spring-boot-starter-flyway: en Spring Boot 4 la autoconfiguración solo existe con ese starter -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>

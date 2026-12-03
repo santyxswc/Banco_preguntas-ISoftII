@@ -3,6 +3,19 @@ server:
 
 gateway:
   question-uri: ${QUESTION_SERVICE_ROUTE:http://localhost:8081}
+  # CORS: solo el origen del frontend y los métodos y cabeceras que este usa (frontend/public/api.js).
+  # Varios valores se separan con comas; los orígenes admiten patrones (p. ej. https://*.unicauca.edu.co).
+  cors:
+    allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
+    allowed-methods: ${FRONTEND_ALLOWED_METHODS:GET,POST,PUT,OPTIONS}
+    allowed-headers: ${FRONTEND_ALLOWED_HEADERS:Authorization,Content-Type}
+  # Límite de peticiones por IP a las rutas públicas de inicio de sesión (/api/v1/auth/**), en memoria.
+  # Al superarlo el gateway responde 429 con la cabecera Retry-After.
+  rate-limit:
+    auth:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      max-requests: ${AUTH_RATE_LIMIT_MAX_REQUESTS:20}
+      window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SECONDS:60}
 
 # RNF #1: identidad. Keycloak emite los JWT; el gateway los valida y sincroniza el perfil local.
 keycloak:
@@ -11,6 +24,9 @@ keycloak:
   realm: ${KEYCLOAK_REALM:banco-preguntas}
   # Emisor esperado en el claim "iss": la URL pública de Keycloak, igual dentro y fuera de Docker
   issuer: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/${keycloak.realm}}
+  # Cliente(s) de Keycloak cuyos tokens acepta el gateway: se compara con el claim "azp" (o "aud").
+  # Varios clientes se separan con comas. Un token del realm emitido para otro cliente se rechaza con 401.
+  client-id: ${KEYCLOAK_CLIENT_ID:banco-preguntas-frontend}
 
 identity:
   user-service-url: ${USER_SERVICE_URL:http://localhost:8083}
@@ -26,100 +42,106 @@ spring:
           # Con jwk-set-uri las llaves se descargan en la primera petición: el gateway arranca aunque Keycloak tarde
           jwk-set-uri: ${keycloak.url}/realms/${keycloak.realm}/protocol/openid-connect/certs
           issuer-uri: ${keycloak.issuer}
+          # Único algoritmo de firma aceptado (también fijado en SecurityConfig.jwtDecoder)
+          jws-algorithms: RS256
   cloud:
     gateway:
-      default-filters:
-        # Los servicios también responden CORS; se deja una sola cabecera (el navegador rechaza dos valores distintos)
-        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOriginPatterns: ${FRONTEND_ORIGINS:*}
-            allowedMethods: GET,POST,PUT,PATCH,DELETE,OPTIONS
-            allowedHeaders: "*"
-      routes:
-        - id: preguntas
-          uri: ${gateway.question-uri}
-          predicates:
-            - Path=/api/v1/preguntas,/api/v1/preguntas/**
-          filters:
-            - RewritePath=/api/v1/preguntas(?<segment>.*), /questions$\{segment}
-        - id: usuarios
-          uri: ${USER_SERVICE_URL:http://localhost:8083}
-          predicates:
-            - Path=/api/v1/usuarios,/api/v1/usuarios/**
-          filters:
-            - RewritePath=/api/v1/usuarios(?<segment>.*), /users$\{segment}
-        # Inicio y cierre de sesión: el frontend solo conoce al gateway, que reenvía a Keycloak (OpenID Connect)
-        - id: autenticacion
-          uri: ${keycloak.url}
-          predicates:
-            - Path=/api/v1/auth/token,/api/v1/auth/logout
-          filters:
-            - RewritePath=/api/v1/auth/(?<operation>token|logout), /realms/${keycloak.realm}/protocol/openid-connect/$\{operation}
-        - id: asignaciones
-          uri: ${REVIEW_SERVICE_URL:http://localhost:8085}
-          predicates:
-            - Path=/api/v1/asignaciones,/api/v1/asignaciones/**
-        - id: revisiones
-          uri: ${REVIEW_SERVICE_URL:http://localhost:8085}
-          predicates:
-            - Path=/api/v1/revisiones/**
-        - id: ciclo-vida
-          uri: ${LIFECYCLE_SERVICE_URL:http://localhost:8084}
-          predicates:
-            - Path=/api/v1/ciclo-vida/**
-          filters:
-            - RewritePath=/api/v1/ciclo-vida(?<segment>.*), /lifecycle$\{segment}
-        - id: validaciones
-          uri: ${VALIDATION_SERVICE_URL:http://localhost:8082}
-          predicates:
-            - Path=/api/v1/validaciones,/api/v1/validaciones/**
-          filters:
-            - RewritePath=/api/v1/validaciones(?<segment>.*), /validate$\{segment}
-        - id: notificaciones
-          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
-          predicates:
-            - Path=/api/v1/notificaciones,/api/v1/notificaciones/**
-          filters:
-            - RewritePath=/api/v1/notificaciones(?<segment>.*), /notifications$\{segment}
-        # Especificaciones OpenAPI de cada microservicio, para el Swagger UI unificado del gateway
-        - id: docs-preguntas
-          uri: ${gateway.question-uri}
-          predicates:
-            - Path=/docs/preguntas/api-docs
-          filters:
-            - SetPath=/api-docs
-        - id: docs-validaciones
-          uri: ${VALIDATION_SERVICE_URL:http://localhost:8082}
-          predicates:
-            - Path=/docs/validaciones/api-docs
-          filters:
-            - SetPath=/api-docs
-        - id: docs-usuarios
-          uri: ${USER_SERVICE_URL:http://localhost:8083}
-          predicates:
-            - Path=/docs/usuarios/api-docs
-          filters:
-            - SetPath=/api-docs
-        - id: docs-ciclo-vida
-          uri: ${LIFECYCLE_SERVICE_URL:http://localhost:8084}
-          predicates:
-            - Path=/docs/ciclo-vida/api-docs
-          filters:
-            - SetPath=/api-docs
-        - id: docs-revisiones
-          uri: ${REVIEW_SERVICE_URL:http://localhost:8085}
-          predicates:
-            - Path=/docs/revisiones/api-docs
-          filters:
-            - SetPath=/api-docs
-        - id: docs-notificaciones
-          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
-          predicates:
-            - Path=/docs/notificaciones/api-docs
-          filters:
-            - SetPath=/api-docs
+      # Spring Cloud Gateway 5: las propiedades del servidor reactivo viven en spring.cloud.gateway.server.webflux.*
+      server:
+        webflux:
+          default-filters:
+            # Los servicios también responden CORS; se deja una sola cabecera (el navegador rechaza dos valores distintos)
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                # Misma política que la cadena de seguridad (SecurityConfig.corsConfigurationSource)
+                allowedOriginPatterns: ${gateway.cors.allowed-origins}
+                allowedMethods: ${gateway.cors.allowed-methods}
+                allowedHeaders: ${gateway.cors.allowed-headers}
+          routes:
+            - id: preguntas
+              uri: ${gateway.question-uri}
+              predicates:
+                - Path=/api/v1/preguntas,/api/v1/preguntas/**
+              filters:
+                - RewritePath=/api/v1/preguntas(?<segment>.*), /questions$\{segment}
+            - id: usuarios
+              uri: ${USER_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/usuarios,/api/v1/usuarios/**
+              filters:
+                - RewritePath=/api/v1/usuarios(?<segment>.*), /users$\{segment}
+            # Inicio y cierre de sesión: el frontend solo conoce al gateway, que reenvía a Keycloak (OpenID Connect)
+            - id: autenticacion
+              uri: ${keycloak.url}
+              predicates:
+                - Path=/api/v1/auth/token,/api/v1/auth/logout
+              filters:
+                - RewritePath=/api/v1/auth/(?<operation>token|logout), /realms/${keycloak.realm}/protocol/openid-connect/$\{operation}
+            - id: asignaciones
+              uri: ${REVIEW_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/asignaciones,/api/v1/asignaciones/**
+            - id: revisiones
+              uri: ${REVIEW_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/revisiones/**
+            - id: ciclo-vida
+              uri: ${LIFECYCLE_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/ciclo-vida/**
+              filters:
+                - RewritePath=/api/v1/ciclo-vida(?<segment>.*), /lifecycle$\{segment}
+            - id: validaciones
+              uri: ${VALIDATION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/validaciones,/api/v1/validaciones/**
+              filters:
+                - RewritePath=/api/v1/validaciones(?<segment>.*), /validate$\{segment}
+            - id: notificaciones
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/api/v1/notificaciones,/api/v1/notificaciones/**
+              filters:
+                - RewritePath=/api/v1/notificaciones(?<segment>.*), /notifications$\{segment}
+            # Especificaciones OpenAPI de cada microservicio, para el Swagger UI unificado del gateway
+            - id: docs-preguntas
+              uri: ${gateway.question-uri}
+              predicates:
+                - Path=/docs/preguntas/api-docs
+              filters:
+                - SetPath=/api-docs
+            - id: docs-validaciones
+              uri: ${VALIDATION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/docs/validaciones/api-docs
+              filters:
+                - SetPath=/api-docs
+            - id: docs-usuarios
+              uri: ${USER_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/docs/usuarios/api-docs
+              filters:
+                - SetPath=/api-docs
+            - id: docs-ciclo-vida
+              uri: ${LIFECYCLE_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/docs/ciclo-vida/api-docs
+              filters:
+                - SetPath=/api-docs
+            - id: docs-revisiones
+              uri: ${REVIEW_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/docs/revisiones/api-docs
+              filters:
+                - SetPath=/api-docs
+            - id: docs-notificaciones
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/docs/notificaciones/api-docs
+              filters:
+                - SetPath=/api-docs
 
 # Swagger UI unificado: http://localhost:8080/swagger-ui.html (selector de servicio arriba a la derecha)
 springdoc:
@@ -146,9 +168,14 @@ management:
     web:
       exposure:
         include: health,info,gateway
+    # Tope para cualquier endpoint de Actuator: ninguno admite operaciones de escritura
+    access:
+      max-permitted: read-only
   endpoint:
     gateway:
-      enabled: true
+      # Solo lectura: GET /actuator/gateway/routes (documentado en arquitectura/03-c4-contenedores.md) sigue
+      # disponible para el ADMINISTRADOR, pero crear, borrar o refrescar rutas por HTTP queda deshabilitado
+      access: read-only
 
 ---
 spring:

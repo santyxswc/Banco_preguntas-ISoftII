@@ -16,7 +16,7 @@ import co.unicauca.iso2.bancopreguntas.jpa.infrastructure.adapter.CleanQuizRepos
 import co.unicauca.iso2.bancopreguntas.jpa.infrastructure.mapper.CleanDomainMapper;
 import co.unicauca.iso2.bancopreguntas.jpa.infrastructure.springdata.SpringQuestionRecordRepository;
 import co.unicauca.iso2.bancopreguntas.jpa.infrastructure.springdata.SpringQuizRecordRepository;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
