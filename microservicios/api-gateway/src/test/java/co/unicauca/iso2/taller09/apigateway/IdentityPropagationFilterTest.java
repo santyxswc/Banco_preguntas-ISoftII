@@ -109,9 +109,9 @@ class IdentityPropagationFilterTest {
                 .header(IdentityHeaders.USER_ROLES, "ADMINISTRADOR"), null, new AtomicReference<>());
 
         assertNotNull(forwarded);
-        assertFalse(forwarded.getHeaders().containsKey(IdentityHeaders.USER_ID));
-        assertFalse(forwarded.getHeaders().containsKey(IdentityHeaders.USERNAME));
-        assertFalse(forwarded.getHeaders().containsKey(IdentityHeaders.USER_ROLES));
+        assertFalse(forwarded.getHeaders().containsHeader(IdentityHeaders.USER_ID));
+        assertFalse(forwarded.getHeaders().containsHeader(IdentityHeaders.USERNAME));
+        assertFalse(forwarded.getHeaders().containsHeader(IdentityHeaders.USER_ROLES));
         assertTrue(resolved.isEmpty());
     }
 
