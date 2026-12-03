@@ -243,6 +243,30 @@ Lo que se puede afirmar con honestidad:
 
 La migración queda como primera tarea del plan (sección 7).
 
+### 5.2 Primera ejecución del canal en `main` (2026-12-03)
+
+El flujo `Seguridad` corrió en verde sobre `main` tras fusionar el PR #25 y publicó sus hallazgos en
+**Security → Code scanning**. Las cifras de Trivy difieren de la tabla 6 porque GitHub cuenta una
+alerta por archivo y regla e incluye las imágenes; la fuente vigente es siempre la pestaña Security.
+
+| Herramienta | Alertas abiertas |
+|---|---|
+| CodeQL | 11 (6 altas, 5 medias) |
+| Trivy (dependencias, configuración e imágenes) | 6 críticas, 101 altas, 112 medias, 62 bajas |
+
+**Tabla 6b.** Alertas de CodeQL y su valoración inicial. Elaboración propia.
+
+| Regla | Dónde | Valoración |
+|---|---|---|
+| `java/spring-disabled-csrf-protection` (2) | `api-gateway/.../SecurityConfig.java:52-53` | Decisión deliberada: API con Bearer y sin cookies (sección 3.3). Se descarta con justificación |
+| `java/user-controlled-bypass` | `question-service/.../QuestionSpecifications.java:21` | Por revisar junto con R1 y R2 |
+| `java/tainted-arithmetic` (3) | `question-service/.../PageResult.java:13`, monolito y un repositorio de pruebas | Paginación sin tope: confirma R17 |
+| `java/log-injection` (3) | `QuestionAuthoringFacade.java:144`, `LifecycleClient.java:58` y el monolito | Datos del usuario escritos en el registro sin limpiar: pendiente |
+| `java/insecure-smtp-ssl` | Monolito, `EmailNotificacionService.java:106` | Código del corte 1, fuera de alcance |
+| `js/bad-code-sanitization` | `frontend/pruebas-e2e/cdp.mjs:28` | Guion de pruebas, no se despliega |
+
+Ninguna de estas alertas se conocía antes de activar el análisis.
+
 ## 6. Riesgos residuales
 
 Lo que **no** está blindado, declarado de forma explícita. El entorno es académico y local; la última
