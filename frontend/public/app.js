@@ -27,7 +27,7 @@
 
     function badge(code) {
         const s = stateInfo(code);
-        return `<span class="badge" style="--c:${esc(s.color)}">${esc(s.label)}</span>`;
+        return `<span class="badge" data-c="${esc(s.color)}">${esc(s.label)}</span>`;
     }
 
     function openDialog(html) {
@@ -38,13 +38,13 @@
     function pager(containerId, page, onChange) {
         const el = $('#' + containerId);
         if (!page || page.totalPages <= 1) {
-            el.innerHTML = page ? `<span class="muted">${page.totalElements} resultado(s)</span>` : '';
+            el.innerHTML = page ? `<span class="muted">${esc(page.totalElements)} resultado(s)</span>` : '';
             return;
         }
         el.innerHTML = `
-            <button class="btn ghost" ${page.page === 0 ? 'disabled' : ''} data-p="${page.page - 1}">← Anterior</button>
-            <span>Página ${page.page + 1} de ${page.totalPages} · ${page.totalElements} resultado(s)</span>
-            <button class="btn ghost" ${page.page + 1 >= page.totalPages ? 'disabled' : ''} data-p="${page.page + 1}">Siguiente →</button>`;
+            <button class="btn ghost" ${page.page === 0 ? 'disabled' : ''} data-p="${esc(page.page - 1)}">← Anterior</button>
+            <span>Página ${esc(page.page + 1)} de ${esc(page.totalPages)} · ${esc(page.totalElements)} resultado(s)</span>
+            <button class="btn ghost" ${page.page + 1 >= page.totalPages ? 'disabled' : ''} data-p="${esc(page.page + 1)}">Siguiente →</button>`;
         el.querySelectorAll('button[data-p]').forEach((b) => b.addEventListener('click', () => onChange(Number(b.dataset.p))));
     }
 
@@ -63,17 +63,17 @@
 
     function questionCard(q, actionsHtml = '') {
         return `
-            <article class="item" data-id="${q.id}" style="--c:${esc(stateInfo(q.status).color)}">
+            <article class="item" data-id="${esc(q.id)}" data-c="${esc(stateInfo(q.status).color)}">
                 <header class="row between wrap">
                     <div class="row wrap gap">
                         ${badge(q.status)}
-                        <span class="muted">#${q.id}</span>
-                        ${q.version > 1 ? `<span class="chip version" title="Versión mejorada tras un rechazo">v${q.version}</span>` : ''}
+                        <span class="muted">#${esc(q.id)}</span>
+                        ${q.version > 1 ? `<span class="chip version" title="Versión mejorada tras un rechazo">v${esc(q.version)}</span>` : ''}
                         <span class="chip">${esc(q.competency || 'Sin competencia')}</span>
                         <span class="chip">${esc(q.topic || 'Sin tema')}</span>
                         <span class="chip">${esc(q.difficulty || '—')}</span>
                     </div>
-                    <span class="muted small">Actualizada ${fmtDate(q.updatedAt)}</span>
+                    <span class="muted small">Actualizada ${esc(fmtDate(q.updatedAt))}</span>
                 </header>
                 <p class="statement">${esc(q.text)}</p>
                 <details><summary>Ver pregunta completa</summary>${questionDetails(q)}</details>
@@ -128,7 +128,7 @@
         if (hasRole('ADMINISTRADOR')) tabs.push(['tab-assign', 'Asignar revisores'], ['tab-all', 'Todas las preguntas']);
         if (hasRole('REVISOR')) tabs.push(['tab-review', 'Preguntas asignadas']);
         tabs.push(['tab-notifications', 'Notificaciones']);
-        $('#tabs').innerHTML = tabs.map(([id, label]) => `<button role="tab" data-tab="${id}">${label}</button>`).join('');
+        $('#tabs').innerHTML = tabs.map(([id, label]) => `<button role="tab" data-tab="${esc(id)}">${esc(label)}</button>`).join('');
         $('#tabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
         showTab(tabs[0][0]);
     }
@@ -179,13 +179,13 @@
         const buttons = [];
         if (q.status === 'REJECTED') {
             // HU-06: una pregunta rechazada solo vuelve a revisión como versión mejorada
-            buttons.push(`<button class="btn primary" data-action="improve" data-id="${q.id}">Crear versión mejorada</button>`);
+            buttons.push(`<button class="btn primary" data-action="improve" data-id="${esc(q.id)}">Crear versión mejorada</button>`);
         } else if (s.editable) {
-            buttons.push(`<button class="btn" data-action="edit" data-id="${q.id}">Editar</button>`);
-            buttons.push(`<button class="btn primary" data-action="submit" data-id="${q.id}">Enviar a revisión</button>`);
+            buttons.push(`<button class="btn" data-action="edit" data-id="${esc(q.id)}">Editar</button>`);
+            buttons.push(`<button class="btn primary" data-action="submit" data-id="${esc(q.id)}">Enviar a revisión</button>`);
         }
         if (q.status !== 'DRAFT' && q.status !== 'PENDING_REVIEW' || q.version > 1) {
-            buttons.push(`<button class="btn ghost" data-action="history" data-id="${q.id}">Historial de revisiones</button>`);
+            buttons.push(`<button class="btn ghost" data-action="history" data-id="${esc(q.id)}">Historial de revisiones</button>`);
         }
         return buttons.join('');
     }
@@ -233,19 +233,19 @@
         const reviews = round.reviews.map((r) => `
             <div class="observation ${r.result === 'APPROVED' ? 'ok' : 'bad'}">
                 <strong>${r.result === 'APPROVED' ? 'Aprobada' : 'Rechazada'}</strong>
-                <span class="muted">Revisor #${r.reviewerId} · ${fmtDate(r.createdAt)}</span>
+                <span class="muted">Revisor #${esc(r.reviewerId)} · ${esc(fmtDate(r.createdAt))}</span>
                 <p>${esc(r.comments) || '<span class="muted">Sin observaciones</span>'}</p>
             </div>`).join('');
         const pending = round.pendingReviewerIds.length
-            ? `<p class="muted small">Falta la decisión de: ${round.pendingReviewerIds.map((id) => 'revisor #' + id).join(', ')}</p>` : '';
+            ? `<p class="muted small">Falta la decisión de: ${round.pendingReviewerIds.map((id) => 'revisor #' + esc(id)).join(', ')}</p>` : '';
         return `
             <section class="round">
                 <header class="row between wrap">
-                    <strong>Ronda ${round.round}</strong>
-                    <span class="badge" style="--c:${esc(round.outcomeColor)}">${esc(round.outcomeLabel)}</span>
+                    <strong>Ronda ${esc(round.round)}</strong>
+                    <span class="badge" data-c="${esc(round.outcomeColor)}">${esc(round.outcomeLabel)}</span>
                 </header>
-                <span class="muted small">Asignada ${fmtDate(round.startedAt)}${round.closedAt ? ' · cerrada ' + fmtDate(round.closedAt) : ''}
-                    · ${round.reviewerIds.length} revisor(es)</span>
+                <span class="muted small">Asignada ${esc(fmtDate(round.startedAt))}${round.closedAt ? ' · cerrada ' + esc(fmtDate(round.closedAt)) : ''}
+                    · ${esc(round.reviewerIds.length)} revisor(es)</span>
                 ${reviews || '<p class="muted">Aún no hay evaluaciones en esta ronda.</p>'}
                 ${pending}
             </section>`;
@@ -259,10 +259,10 @@
                 <div class="improve">
                     <strong>La última ronda fue rechazada.</strong> Corrija la pregunta atendiendo las observaciones;
                     al guardarla se crea una versión mejorada que puede reenviar a revisión.
-                    <div class="row end"><button class="btn primary" type="button" data-improve="${questionId}">Crear versión mejorada</button></div>
+                    <div class="row end"><button class="btn primary" type="button" data-improve="${esc(questionId)}">Crear versión mejorada</button></div>
                 </div>` : '';
             openDialog(`
-                <h3>Historial de revisiones · pregunta #${questionId}</h3>
+                <h3>Historial de revisiones · pregunta #${esc(questionId)}</h3>
                 <p class="muted">${esc(h.questionText)}</p>
                 ${h.rounds.length ? [...h.rounds].reverse().map(roundHtml).join('') : '<p class="empty">La pregunta aún no ha tenido rondas de revisión.</p>'}
                 ${improve}`);
@@ -386,10 +386,10 @@
 
     function assignForm(q, reviewers) {
         const options = reviewers.filter((r) => r.id !== q.authorId).map((r) => `
-            <label class="check"><input type="checkbox" name="reviewer" value="${r.id}"> ${esc(r.fullName)} <span class="muted small">${esc(r.email)}</span></label>`).join('');
+            <label class="check"><input type="checkbox" name="reviewer" value="${esc(r.id)}"> ${esc(r.fullName)} <span class="muted small">${esc(r.email)}</span></label>`).join('');
         return `
-            <form class="assign" data-id="${q.id}">
-                <span class="muted small">Revisores (1 a 3; el autor #${q.authorId} no aparece):</span>
+            <form class="assign" data-id="${esc(q.id)}">
+                <span class="muted small">Revisores (1 a 3; el autor #${esc(q.authorId)} no aparece):</span>
                 <div class="checks">${options}</div>
                 <button class="btn primary" type="submit">Asignar y notificar</button>
             </form>`;
@@ -419,8 +419,8 @@
         try {
             const res = await Api.questions({ page, size: PAGE_SIZE });
             list.innerHTML = res.content.length
-                ? res.content.map((q) => questionCard(q, `<span class="muted small">Autor #${q.authorId}</span>
-                    <button class="btn ghost" data-action="history" data-id="${q.id}">Historial de revisiones</button>`)).join('')
+                ? res.content.map((q) => questionCard(q, `<span class="muted small">Autor #${esc(q.authorId)}</span>
+                    <button class="btn ghost" data-action="history" data-id="${esc(q.id)}">Historial de revisiones</button>`)).join('')
                 : '<p class="empty">No hay preguntas registradas.</p>';
             pager('all-pager', res, loadAll);
         } catch (e) {
@@ -452,8 +452,8 @@
 
     function reviewForm(a) {
         return `
-            <form class="evaluate" data-id="${a.questionId}">
-                <span class="muted small">Asignada ${fmtDate(a.assignedAt)} · ronda ${a.round}</span>
+            <form class="evaluate" data-id="${esc(a.questionId)}">
+                <span class="muted small">Asignada ${esc(fmtDate(a.assignedAt))} · ronda ${esc(a.round)}</span>
                 <textarea name="comments" rows="2" placeholder="Observaciones para el autor (obligatorias al rechazar)"></textarea>
                 <div class="row end gap">
                     <button class="btn danger" name="result" value="REJECTED">Rechazar</button>
@@ -492,10 +492,10 @@
                 <article class="item notification">
                     <header class="row between wrap">
                         <strong>${esc(n.subject)}</strong>
-                        <span class="badge" style="--c:${n.status === 'SENT' ? '#28A745' : n.status === 'FAILED' ? '#DC3545' : '#E6A014'}">${esc(n.status)}</span>
+                        <span class="badge" data-c="${n.status === 'SENT' ? '#28A745' : n.status === 'FAILED' ? '#DC3545' : '#E6A014'}">${esc(n.status)}</span>
                     </header>
                     <p>${esc(n.message)}</p>
-                    <span class="muted small">${esc(n.type)} · correo a ${esc(n.recipientEmail || '—')} · ${fmtDate(n.sentAt)}</span>
+                    <span class="muted small">${esc(n.type)} · correo a ${esc(n.recipientEmail || '—')} · ${esc(fmtDate(n.sentAt))}</span>
                 </article>`).join('') : '<p class="empty">No tiene notificaciones.</p>';
         } catch (e) {
             list.innerHTML = '';
@@ -503,8 +503,20 @@
         }
     }
 
+    // Colores de estado: el HTML generado lleva el color en data-c y aquí se pasa a la variable CSS
+    // --c con el CSSOM. Así no hay atributos style en línea y la política de seguridad de contenido
+    // (style-src 'self') no necesita 'unsafe-inline'.
+    function applyColors(root) {
+        if (root.nodeType !== Node.ELEMENT_NODE) return;
+        const paint = (el) => el.style.setProperty('--c', el.dataset.c);
+        if (root.matches('[data-c]')) paint(root);
+        root.querySelectorAll('[data-c]').forEach(paint);
+    }
+
     // ---------- arranque ----------
     function init() {
+        new MutationObserver((changes) => changes.forEach((c) => c.addedNodes.forEach(applyColors)))
+            .observe(document.body, { childList: true, subtree: true });
         $('#api-base').textContent = window.APP_CONFIG.API_BASE;
         $('#swagger-link').href = window.APP_CONFIG.SWAGGER_URL;
         $('#login-form').addEventListener('submit', login);

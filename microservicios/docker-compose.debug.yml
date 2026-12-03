@@ -3,16 +3,20 @@
 #   docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d
 #
 # No se usa en el despliegue normal: allí los servicios solo son alcanzables a través del gateway.
+#
+# Seguridad: estos servicios NO validan el JWT; confían en las cabeceras X-User-* que les pone el
+# gateway. Quien llegue a estos puertos puede suplantar a cualquier usuario, así que se publican
+# siempre en la interfaz local (127.0.0.1), sin variable para abrirlos a la red.
 services:
   question-service:
-    ports: ["8081:8081"]
+    ports: ["127.0.0.1:8081:8081"]
   validation-service:
-    ports: ["8082:8082"]
+    ports: ["127.0.0.1:8082:8082"]
   user-service:
-    ports: ["8083:8083"]
+    ports: ["127.0.0.1:8083:8083"]
   lifecycle-service:
-    ports: ["8084:8084"]
+    ports: ["127.0.0.1:8084:8084"]
   review-service:
-    ports: ["8085:8085"]
+    ports: ["127.0.0.1:8085:8085"]
   notification-service:
-    ports: ["8086:8086"]
+    ports: ["127.0.0.1:8086:8086"]
