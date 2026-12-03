@@ -21,7 +21,13 @@ COPY lifecycle-service/pom.xml lifecycle-service/
 COPY review-service/pom.xml review-service/
 COPY notification-service/pom.xml notification-service/
 COPY api-gateway/pom.xml api-gateway/
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests dependency:go-offline
+# Maven Central limita las descargas de los equipos compartidos (HTTP 429): se reintenta con espera.
+# Si los cuatro intentos fallan, la construcción falla: el error no se oculta.
+RUN --mount=type=cache,target=/root/.m2 \
+    for intento in 1 2 3 4; do \
+        mvn -B -q -DskipTests dependency:go-offline && exit 0; \
+        echo "Descarga de dependencias: intento $intento fallido"; sleep $((intento * 45)); \
+    done; exit 1
 
 # Código fuente de todos los módulos y empaquetado (las pruebas corren en el CI, no en la imagen)
 COPY shared-contracts/src shared-contracts/src
@@ -32,7 +38,11 @@ COPY lifecycle-service/src lifecycle-service/src
 COPY review-service/src review-service/src
 COPY notification-service/src notification-service/src
 COPY api-gateway/src api-gateway/src
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package \
+RUN --mount=type=cache,target=/root/.m2 \
+    ( for intento in 1 2 3; do \
+          mvn -B -q -DskipTests package && exit 0; \
+          echo "Empaquetado: intento $intento fallido"; sleep $((intento * 45)); \
+      done; exit 1 ) \
     && mkdir /jars \
     && for s in user-service question-service validation-service lifecycle-service review-service notification-service api-gateway; do \
          cp "$s/target/$s-1.0.0-SNAPSHOT.jar" "/jars/$s.jar"; \
