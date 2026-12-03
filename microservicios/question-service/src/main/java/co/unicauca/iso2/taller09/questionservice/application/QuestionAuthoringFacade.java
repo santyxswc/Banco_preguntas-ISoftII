@@ -4,7 +4,9 @@ import co.unicauca.iso2.taller09.common.dto.CreateQuestionRequest;
 import co.unicauca.iso2.taller09.common.dto.QuestionDTO;
 import co.unicauca.iso2.taller09.common.dto.ValidationResult;
 import co.unicauca.iso2.taller09.common.enums.QuestionStatus;
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.messages.SubmitQuestionForReview;
+import co.unicauca.iso2.taller09.common.security.RequestIdentity;
 import co.unicauca.iso2.taller09.questionservice.domain.PageResult;
 import co.unicauca.iso2.taller09.questionservice.domain.Question;
 import co.unicauca.iso2.taller09.questionservice.domain.QuestionBuilder;
@@ -29,7 +31,8 @@ import java.util.UUID;
  * Crear, editar, listar o enviar a revisión una pregunta exige coordinar cuatro subsistemas:
  * validation-service (REST), lifecycle-service (REST), el repositorio local y RabbitMQ. El
  * controlador REST solo habla con esta fachada, que oculta ese orden de llamadas y las reglas
- * de autoría (solo el autor edita o envía su pregunta, y solo en borrador o rechazada).
+ * de autoría (solo el autor edita o envía su pregunta, y solo en borrador o rechazada) y de
+ * lectura (el detalle, que incluye la respuesta correcta, no lo ve cualquier usuario autenticado).
  * <p>
  * HU-06: editar una pregunta rechazada abre una <b>versión mejorada</b> (versión + 1) que vuelve
  * a borrador; una pregunta rechazada no se reenvía a revisión sin esa nueva versión.
@@ -38,6 +41,8 @@ import java.util.UUID;
 public class QuestionAuthoringFacade {
     private static final Logger log = LoggerFactory.getLogger(QuestionAuthoringFacade.class);
     static final long DEFAULT_AUTHOR_ID = 2L;
+    public static final String MENSAJE_DETALLE_AJENO =
+            "Solo el autor de la pregunta, un revisor o un administrador pueden consultar su detalle";
 
     private final QuestionRepository repository;
     private final StructuralValidator validator;
@@ -52,10 +57,24 @@ public class QuestionAuthoringFacade {
         this.publisher = publisher;
     }
 
-    /** HU-01: valida contra validation-service y guarda la pregunta en borrador. */
+    /** HU-01 en una llamada interna, sin identidad: el autor es el que indica la solicitud. */
     public Question create(CreateQuestionRequest request) {
+        return create(request, null);
+    }
+
+    /**
+     * HU-01: valida contra validation-service y guarda la pregunta en borrador.
+     * <p>
+     * Si la petición trae identidad ({@code authenticatedUserId}), el autor es siempre ese
+     * usuario y se ignora el {@code authorId} del cuerpo: nadie crea preguntas a nombre de otro.
+     * Sin identidad (llamada interna entre servicios) se conserva el autor de la solicitud.
+     */
+    public Question create(CreateQuestionRequest request, Long authenticatedUserId) {
         if (request == null) {
             throw QuestionException.badRequest("El cuerpo de la solicitud es obligatorio");
+        }
+        if (authenticatedUserId != null) {
+            request.setAuthorId(authenticatedUserId);
         }
         if (request.getAuthorId() == null) {
             request.setAuthorId(DEFAULT_AUTHOR_ID);
@@ -113,11 +132,35 @@ public class QuestionAuthoringFacade {
         return operationId;
     }
 
+    /** Detalle de la pregunta para uso interno (sin identidad que comprobar). */
     public QuestionDTO findById(Long id) {
+        return findById(id, RequestIdentity.of(null, null));
+    }
+
+    /**
+     * Detalle de la pregunta, con la respuesta correcta y la justificación. Solo lo leen su
+     * autor, un administrador, un revisor o una llamada interna; cualquier otro recibe 403.
+     */
+    public QuestionDTO findById(Long id, RequestIdentity identity) {
         Question question = repository.findById(id).orElseThrow(() -> QuestionException.notFound(id));
+        if (!identity.canReadQuestionOf(question.getAuthorId())) {
+            throw QuestionException.forbidden(MENSAJE_DETALLE_AJENO);
+        }
         QuestionDTO dto = question.toDTO();
         dto.setStatus(currentStateOrLocal(question));
         return dto;
+    }
+
+    /**
+     * Comprueba que quien consulta una operación asíncrona sobre la pregunta sea su autor, un
+     * administrador o una llamada interna. Si la pregunta ya no existe solo pasan estos dos últimos.
+     */
+    public void requireOwnerOf(Long questionId, RequestIdentity identity) {
+        Long authorId = questionId == null ? null
+                : repository.findById(questionId).map(Question::getAuthorId).orElse(null);
+        if (!identity.canAccessDataOf(authorId)) {
+            throw QuestionException.forbidden("Solo el autor de la pregunta o un administrador pueden consultar esta operación");
+        }
     }
 
     /**
@@ -125,6 +168,9 @@ public class QuestionAuthoringFacade {
      * en lifecycle-service, filtra por estado y pagina.
      */
     public PageResult<QuestionDTO> search(QuestionFilter filter, int page, int size) {
+        // Se valida antes de consultar para no cargar datos con una paginación que se va a rechazar
+        PageResult.requireValid(page, size);
+        filter.requireBounded();
         List<Question> candidates = repository.findMatching(filter);
         Map<Long, QuestionStatus> states = statesOrLocal(candidates);
         List<QuestionDTO> filtered = candidates.stream()
@@ -141,7 +187,8 @@ public class QuestionAuthoringFacade {
     private void requireValid(CreateQuestionRequest request) {
         ValidationResult result = validator.validate(request);
         if (!result.isValid()) {
-            log.warn("Validación fallida: {}", result.getErrors());
+            // Los errores citan contenido de la pregunta, que controla el usuario
+            log.warn("Validación fallida: {}", LogSanitizer.clean(result.getErrors()));
             throw QuestionException.invalid(result.getErrors());
         }
     }
@@ -159,7 +206,7 @@ public class QuestionAuthoringFacade {
         try {
             return lifecycle.statesOf(questions.stream().map(Question::getId).toList());
         } catch (QuestionException e) {
-            log.warn("Listando con el estado local: {}", e.getMessage());
+            log.warn("Listando con el estado local: {}", LogSanitizer.clean(e.getMessage()));
             return Map.of();
         }
     }
