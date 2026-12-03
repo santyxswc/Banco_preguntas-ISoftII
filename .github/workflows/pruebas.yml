@@ -27,6 +27,16 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # Maven Central limita las descargas de los runners compartidos (HTTP 429). Las dependencias
+      # se bajan antes, con reintentos, para que un límite transitorio no tumbe las pruebas.
+      - name: Descargar dependencias (con reintentos)
+        run: |
+          for intento in 1 2 3 4; do
+            mvn -B -q -DskipTests verify && exit 0
+            echo "Intento $intento fallido; se espera antes de reintentar"
+            sleep $((intento * 45))
+          done
+          exit 1
       - name: Compilar y correr las pruebas
         run: mvn -B test
 
@@ -45,6 +55,16 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # Maven Central limita las descargas de los runners compartidos (HTTP 429). Las dependencias
+      # se bajan antes, con reintentos, para que un límite transitorio no tumbe las pruebas.
+      - name: Descargar dependencias (con reintentos)
+        run: |
+          for intento in 1 2 3 4; do
+            mvn -B -q -DskipTests verify && exit 0
+            echo "Intento $intento fallido; se espera antes de reintentar"
+            sleep $((intento * 45))
+          done
+          exit 1
       - name: Compilar y correr las pruebas del dominio
         run: mvn -B test
 
@@ -63,6 +83,16 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # Maven Central limita las descargas de los runners compartidos (HTTP 429). Las dependencias
+      # se bajan antes, con reintentos, para que un límite transitorio no tumbe las pruebas.
+      - name: Descargar dependencias (con reintentos)
+        run: |
+          for intento in 1 2 3 4; do
+            mvn -B -q -DskipTests verify && exit 0
+            echo "Intento $intento fallido; se espera antes de reintentar"
+            sleep $((intento * 45))
+          done
+          exit 1
       # Las pruebas no necesitan RabbitMQ: los listeners solo registran que el broker no está.
       - name: Compilar y correr las pruebas de todos los servicios
         run: mvn -B test
