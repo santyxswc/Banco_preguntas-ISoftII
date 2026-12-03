@@ -136,4 +136,34 @@ class GatewaySecurityTest {
         conRol("AUTOR").get().uri("/api/v1/revisiones/pregunta/7/historial").exchange()
                 .expectStatus().value(GatewaySecurityTest::enrutada);
     }
+
+    @Test
+    @DisplayName("El endpoint de rutas de Actuator es de solo lectura y solo para el ADMINISTRADOR")
+    void actuatorDeRutasEsDeSoloLectura() {
+        client.get().uri("/actuator/gateway/routes").exchange().expectStatus().isUnauthorized();
+        conRol("AUTOR").get().uri("/actuator/gateway/routes").exchange().expectStatus().isForbidden();
+
+        conRol("ADMINISTRADOR").get().uri("/actuator/gateway/routes").exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$[?(@.route_id == 'preguntas')]").exists();
+
+        // Las operaciones que modifican las rutas en caliente no existen ni para el administrador
+        conRol("ADMINISTRADOR").post().uri("/actuator/gateway/refresh").exchange()
+                .expectStatus().value(status -> assertTrue(status == 404 || status == 405, "refresh respondió " + status));
+        conRol("ADMINISTRADOR").post().uri("/actuator/gateway/routes/intrusa").contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"uri\":\"http://127.0.0.1:1\",\"predicates\":[{\"name\":\"Path\",\"args\":{\"pattern\":\"/x\"}}]}")
+                .exchange()
+                .expectStatus().value(status -> assertTrue(status == 404 || status == 405, "crear ruta respondió " + status));
+        conRol("ADMINISTRADOR").delete().uri("/actuator/gateway/routes/preguntas").exchange()
+                .expectStatus().value(status -> assertTrue(status == 404 || status == 405, "borrar ruta respondió " + status));
+        conRol("ADMINISTRADOR").get().uri("/actuator/gateway/routes/preguntas").exchange().expectStatus().isOk();
+    }
+
+    @Test
+    @DisplayName("Actuator no expone endpoints sensibles (env, beans, heapdump)")
+    void actuatorNoExponeEndpointsSensibles() {
+        conRol("ADMINISTRADOR").get().uri("/actuator/env").exchange().expectStatus().isNotFound();
+        conRol("ADMINISTRADOR").get().uri("/actuator/beans").exchange().expectStatus().isNotFound();
+        conRol("ADMINISTRADOR").get().uri("/actuator/heapdump").exchange().expectStatus().isNotFound();
+    }
 }

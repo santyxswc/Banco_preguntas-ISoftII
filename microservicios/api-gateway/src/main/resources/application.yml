@@ -161,9 +161,14 @@ management:
     web:
       exposure:
         include: health,info,gateway
+    # Tope para cualquier endpoint de Actuator: ninguno admite operaciones de escritura
+    access:
+      max-permitted: read-only
   endpoint:
     gateway:
-      enabled: true
+      # Solo lectura: GET /actuator/gateway/routes (documentado en arquitectura/03-c4-contenedores.md) sigue
+      # disponible para el ADMINISTRADOR, pero crear, borrar o refrescar rutas por HTTP queda deshabilitado
+      access: read-only
 
 ---
 spring:
