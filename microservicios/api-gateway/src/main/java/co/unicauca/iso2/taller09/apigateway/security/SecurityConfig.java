@@ -21,6 +21,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
+import java.security.Principal;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -112,14 +113,24 @@ public class SecurityConfig {
         return Arrays.stream(values.split(",")).map(String::trim).filter(value -> !value.isEmpty()).toList();
     }
 
+    /** 401: deja el evento en el registro de auditoría (sin el token) y responde en JSON. */
     private static ServerAuthenticationEntryPoint unauthorized() {
-        return (exchange, e) -> writeError(exchange, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED",
-                "Debe iniciar sesión: falta el token JWT o no es válido.");
+        return (exchange, e) -> {
+            SecurityAuditLogger.rejected(exchange, "AUTENTICACION_FALLIDA", HttpStatus.UNAUTHORIZED, null);
+            return writeError(exchange, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED",
+                    "Debe iniciar sesión: falta el token JWT o no es válido.");
+        };
     }
 
+    /** 403: registra quién intentó la operación sin tener el rol y responde en JSON. */
     private static ServerAccessDeniedHandler forbidden() {
-        return (exchange, e) -> writeError(exchange, HttpStatus.FORBIDDEN, "FORBIDDEN",
-                "Su rol no tiene permiso para realizar esta operación.");
+        return (exchange, e) -> exchange.getPrincipal()
+                .map(Principal::getName)
+                .defaultIfEmpty("")
+                .doOnNext(usuario -> SecurityAuditLogger.rejected(exchange, "ACCESO_DENEGADO",
+                        HttpStatus.FORBIDDEN, usuario))
+                .then(writeError(exchange, HttpStatus.FORBIDDEN, "FORBIDDEN",
+                        "Su rol no tiene permiso para realizar esta operación."));
     }
 
     private static Mono<Void> writeError(ServerWebExchange exchange, HttpStatus status, String code, String message) {
