@@ -1,0 +1,142 @@
+# Canal DevSecOps: análisis de seguridad automático en cada push y pull request a main,
+# y una vez por semana para detectar vulnerabilidades publicadas después del último cambio.
+# Los resultados quedan en la pestaña Security > Code scanning del repositorio.
+#
+# Las acciones se fijan por SHA de commit (no por etiqueta) para que un tercero no pueda
+# cambiar el código que se ejecuta; Dependabot propone las actualizaciones.
+name: Seguridad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1" # lunes 06:17 UTC
+  workflow_dispatch:
+
+# Mínimo privilegio: cada trabajo pide solo los permisos adicionales que necesita.
+permissions:
+  contents: read
+
+concurrency:
+  group: seguridad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codeql:
+    name: SAST · CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Inicializar CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          # security-extended añade consultas de inyección, criptografía débil y manejo de secretos
+          queries: security-extended
+      - name: Analizar
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
+
+  secretos:
+    name: Secretos · Gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # en un PR revisa sus commits; en main y en la ejecución semanal, todo el historial
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  dependencias-pr:
+    name: SCA · Revisión de dependencias del PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Bloquea el PR si introduce una dependencia con vulnerabilidad alta o crítica
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  trivy:
+    name: SCA + IaC · Trivy (dependencias, Dockerfile, Compose)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Escanear el repositorio
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          format: sarif
+          output: trivy-repositorio.sarif
+      - name: Publicar resultados en Code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-repositorio.sarif
+          category: trivy-repositorio
+
+  imagenes:
+    name: Contenedores · Trivy (${{ matrix.imagen }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Los siete microservicios comparten Dockerfile e imagen base: basta escanear el gateway,
+          # que es el único expuesto, además del frontend.
+          - imagen: api-gateway
+            contexto: microservicios
+            argumentos: --build-arg SERVICE=api-gateway
+          - imagen: frontend
+            contexto: frontend
+            argumentos: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construir la imagen
+        run: docker build ${{ matrix.argumentos }} -t banco-preguntas/${{ matrix.imagen }}:analisis ${{ matrix.contexto }}
+      - name: Escanear la imagen (sistema operativo y librerías)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: banco-preguntas/${{ matrix.imagen }}:analisis
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-${{ matrix.imagen }}.sarif
+      - name: Publicar resultados en Code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-${{ matrix.imagen }}.sarif
+          category: trivy-imagen-${{ matrix.imagen }}

@@ -57,6 +57,8 @@ La primera construcción tarda unos minutos (descarga las dependencias de Maven)
 | RNF 1 · JWT con Keycloak | [`arquitectura/08-seguridad-keycloak-jwt.md`](arquitectura/08-seguridad-keycloak-jwt.md) |
 | RNF 2 · Arquitectura hexagonal en review-service | [`arquitectura/07-arquitectura-hexagonal.md`](arquitectura/07-arquitectura-hexagonal.md) |
 | RNF 3 · Docker Compose con volúmenes | [`arquitectura/09-docker-compose.md`](arquitectura/09-docker-compose.md) |
+| Seguridad · Registro DevSecOps (controles, línea base medida y riesgos residuales) | [`arquitectura/10-registro-seguridad-devsecops.md`](arquitectura/10-registro-seguridad-devsecops.md) |
+| Seguridad · Política y reporte de vulnerabilidades | [`SECURITY.md`](SECURITY.md) |
 | Colección de Postman (usuarios y roles en Keycloak, 401/403 y flujo HU-01 a HU-06) | [`microservicios/banco-preguntas-corte3.postman_collection.json`](microservicios/banco-preguntas-corte3.postman_collection.json) |
 | Tablero Scrum (Jira, proyecto SCRUM) | https://ingsoft2bancodepreguntas.atlassian.net |
 | Sustentación del corte 3 | Presencial, con todos los integrantes (no requiere video) |
@@ -213,6 +215,7 @@ Navegador ─▶ Frontend (:5173) ─ JWT ─▶ API Gateway (:8080) ─ X-User-
 | [`arquitectura/07-arquitectura-hexagonal.md`](arquitectura/07-arquitectura-hexagonal.md) | Capas, regla de dependencias y tabla puerto → adaptador |
 | [`arquitectura/08-seguridad-keycloak-jwt.md`](arquitectura/08-seguridad-keycloak-jwt.md) | Flujo del JWT, reglas por rol, realm y gestión de usuarios con Postman |
 | [`arquitectura/09-docker-compose.md`](arquitectura/09-docker-compose.md) | Contenedores, volúmenes y evidencia de persistencia |
+| [`arquitectura/10-registro-seguridad-devsecops.md`](arquitectura/10-registro-seguridad-devsecops.md) | Registro de seguridad: canal DevSecOps (CodeQL, Gitleaks, Trivy, Dependabot), controles con evidencia, línea base medida, riesgos residuales y OWASP Top 10 |
 
 ## Estructura del repositorio
 

@@ -1,0 +1,57 @@
+# Dependabot: revisa cada semana las dependencias y abre un pull request agrupado por ecosistema.
+# Las alertas de seguridad (Security > Dependabot) llegan aparte, apenas se publica una vulnerabilidad.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories:
+      - /banco-preguntas
+      - /saberpro-domain
+      - /microservicios
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      maven:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories:
+      - /microservicios
+      - /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(docker)"
+    groups:
+      imagenes-base:
+        patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directories:
+      - /microservicios
+      - /banco-preguntas
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(docker)"
+    groups:
+      imagenes-compose:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      acciones:
+        patterns: ["*"]
