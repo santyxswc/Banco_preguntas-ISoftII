@@ -20,3 +20,5 @@ El documento de entrega del corte 2, que reúne todo esto con las HU, el modelo 
 Para volver a generar el PDF del corte 3 después de editar el Markdown: [`exportar-pdf.py`](exportar-pdf.py).
 
 Diagramas del corte 3: `c4-contexto-corte3` y `c4-contenedores-corte3` (C4 de la iteración 3 con Keycloak y el JWT), `secuencia-jwt` (flujo de autenticación y autorización), `despliegue-docker` (contenedores, red y volúmenes) y `hexagonal-review-service`. El documento de entrega del corte 3 es [`../DOCUMENTO_ARQUITECTURA_CORTE3.md`](../DOCUMENTO_ARQUITECTURA_CORTE3.md) ([PDF](../DOCUMENTO_ARQUITECTURA_CORTE3.pdf)).
+
+El informe técnico de seguridad (hallazgos, correcciones, verificación y trazabilidad con los issues y pull requests de GitHub) es [`../INFORME_TECNICO_SEGURIDAD.md`](../INFORME_TECNICO_SEGURIDAD.md) ([PDF](../INFORME_TECNICO_SEGURIDAD.pdf)).

@@ -162,3 +162,21 @@ Resultados observados:
   *Authorization Code + PKCE*.
 - Los microservicios confían en las cabeceras `X-User-*` porque solo el gateway puede alcanzarlos
   dentro de la red de Docker. Con `docker-compose.debug.yml` (puertos publicados) esa garantía no aplica.
+
+## 9. Actualización de seguridad (diciembre de 2026)
+
+Tras la auditoría registrada en [`10-registro-seguridad-devsecops.md`](10-registro-seguridad-devsecops.md)
+el gateway añade estos controles:
+
+| Control | Detalle |
+|---|---|
+| Cliente del token | Se exige `azp` o `aud` igual a `banco-preguntas-frontend` (`KEYCLOAK_CLIENT_ID`) y RS256 como único algoritmo |
+| CORS | Solo el origen del frontend (`FRONTEND_ORIGINS`, por defecto `http://localhost:5173`), con métodos y cabeceras acotados |
+| Límite de peticiones | 20 por minuto y por IP en `/api/v1/auth/**`; responde 429 con `Retry-After` |
+| Auditoría | Los 401, 403 y 429 se registran en el logger `AUDITORIA_SEGURIDAD`, sin el token |
+| Actuator | El endpoint `gateway` queda de solo lectura |
+| Detalle de una pregunta | `GET /api/v1/preguntas/{id}` solo para el autor, un ADMINISTRADOR o un REVISOR |
+| Autor de una pregunta | Se toma de la identidad del token, no del cuerpo de la petición |
+
+Las pruebas del gateway pasan de 19 a 53; `JwtValidationTest` firma tokens reales contra un JWKS local
+y comprueba el rechazo de otro cliente, otro algoritmo, otra firma, otro emisor y un token vencido.
