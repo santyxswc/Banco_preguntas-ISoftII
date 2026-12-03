@@ -59,6 +59,14 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
         return http
+                // CSRF desactivado A PROPÓSITO (alerta CodeQL java/spring-disabled-csrf-protection: falso positivo
+                // aceptado). Un ataque CSRF necesita que el navegador adjunte la credencial por sí solo, y eso
+                // solo ocurre con cookies de sesión o HTTP Basic. Este gateway es una API sin estado: no crea
+                // sesión ni cookies, httpBasic y formLogin están deshabilitados y la única credencial es el JWT
+                // que el frontend envía explícitamente en la cabecera Authorization: Bearer; una página ajena no
+                // puede leerlo ni añadirlo, y CORS no habilita credenciales (allowCredentials=false).
+                // Activar CSRF no añadiría protección y rompería a los clientes que no son navegadores (Postman,
+                // k6, scripts). Si algún día se guardara el token en una cookie, habría que reactivarlo.
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .cors(Customizer.withDefaults())
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
