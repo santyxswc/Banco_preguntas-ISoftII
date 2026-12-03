@@ -16,7 +16,7 @@ docker compose up -d --build
 
 | Contenedor | Imagen | Puerto publicado | Volumen |
 |---|---|---|---|
-| `bp-frontend` | `banco-preguntas/frontend:corte3` (Node 20 Alpine) | 5173 | — |
+| `bp-frontend` | `banco-preguntas/frontend:corte3` (Node 26 Alpine) | 5173 | — |
 | `bp-api-gateway` | `banco-preguntas/api-gateway:corte3` | 8080 | — |
 | `bp-user-service` | `banco-preguntas/user-service:corte3` | — | — |
 | `bp-question-service` | `banco-preguntas/question-service:corte3` | — | — |
@@ -41,7 +41,8 @@ docker compose up -d --build
 | **Volúmenes con nombre** | Los datos sobreviven a `docker compose down` y a la recreación de los contenedores |
 | **Solo se publican frontend, gateway, Keycloak y RabbitMQ** | Los microservicios y las bases de datos quedan dentro de la red `bp-net`: el único camino a la API es el gateway, que valida el JWT |
 | **Healthchecks y `depends_on`** | Los servicios esperan a que su base de datos y RabbitMQ estén listos; el gateway espera a Keycloak |
-| Usuario sin privilegios y límite de memoria por contenedor | Buenas prácticas de ejecución |
+| Usuario sin privilegios, sin capacidades de Linux, sistema de archivos de solo lectura y límites de memoria y de procesos en los contenedores propios | Buenas prácticas de ejecución |
+| Puertos publicados solo en `127.0.0.1` (variable `BIND_ADDRESS` para abrirlos) | Las consolas con credenciales de demostración no quedan visibles en la red local |
 | `lifecycle-service` con JPA + Flyway | Antes guardaba el estado en memoria y se perdía al reiniciar el contenedor |
 | Frontend con `API_BASE` por variable de entorno | La misma imagen sirve para cualquier URL del gateway |
 
@@ -163,3 +164,10 @@ $ docker exec bp-lifecycle-db psql -U lifecycle_db -c "select question_id, state
   de entorno o un archivo `.env`.
 - El perfil `escalado` del Corte 2 (dos instancias de question-service) sigue disponible con Maven;
   en Compose se ejecuta una instancia por servicio.
+
+## Actualización de seguridad (diciembre de 2026)
+
+Las salidas de consola de este documento son de la ejecución del 15 de noviembre de 2026. Desde el
+endurecimiento descrito en [`10-registro-seguridad-devsecops.md`](10-registro-seguridad-devsecops.md)
+los puertos se publican en `127.0.0.1` y no en `0.0.0.0`, el frontend usa Node 26 y tiene sonda de
+salud, y los contenedores propios corren sin capacidades y con el sistema de archivos en solo lectura.

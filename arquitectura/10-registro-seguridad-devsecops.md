@@ -241,7 +241,7 @@ Lo que se puede afirmar con honestidad:
 - Antes de este trabajo **nadie lo sabía**: no había análisis de dependencias. Ahora Trivy y
   Dependabot lo reportan en cada PR y cada semana, y Dependabot propone la actualización.
 
-La migración queda como primera tarea del plan (sección 7).
+La migración se hizo el 2026-12-03 (sección 6, R18).
 
 ### 5.2 Primera ejecución del canal en `main` (2026-12-03)
 
@@ -267,54 +267,52 @@ alerta por archivo y regla e incluye las imágenes; la fuente vigente es siempre
 
 Ninguna de estas alertas se conocía antes de activar el análisis.
 
-## 6. Riesgos residuales
+## 6. Riesgos: estado tras las correcciones (2026-12-03)
 
-Lo que **no** está blindado, declarado de forma explícita. El entorno es académico y local; la última
-columna dice si el riesgo es aceptable ahí.
+Las secciones 3 a 5 describen la **línea base** del 2026-12-02. Esta tabla dice qué pasó con cada
+riesgo. El detalle de cada corrección, sus pruebas y su verificación en ejecución está en
+[`../INFORME_TECNICO_SEGURIDAD.md`](../INFORME_TECNICO_SEGURIDAD.md).
 
-**Tabla 7.** Riesgos residuales. Elaboración propia.
+**Tabla 7.** Riesgos y estado. Elaboración propia.
 
-| # | Riesgo | Evidencia | Severidad | ¿Aceptable en local? |
+| # | Riesgo | Severidad | Estado | Issue / PR |
 |---|---|---|---|---|
-| R1 | `GET /api/v1/preguntas/{id}` solo exige estar autenticado: un estudiante puede leer una pregunta con su respuesta correcta **[vivo]** | `SecurityConfig.java:76`; `QuestionController.java:125-127` | Alta | No: debe corregirse |
-| R2 | Al crear una pregunta el `authorId` se toma del cuerpo, no de la identidad: un autor puede crear a nombre de otro | `QuestionController.java:58-59` | Media | Corrección pequeña pendiente |
-| R3 | Observaciones de revisión, estado del ciclo de vida y validador abiertos a cualquier autenticado | `RevisionController.java:67-71`; `LifecycleController.java:37-65` | Media-baja | Sí |
-| R4 | Los microservicios confían en `X-User-*` y tratan una petición sin identidad como interna. Con `docker-compose.debug.yml` quedan expuestos | `RequestIdentity.java:31-33`; `docker-compose.debug.yml:7-18` | Alta en modo depuración | Sí; el modo depuración nunca fuera del equipo |
-| R5 | RabbitMQ publicado con `guest/guest`: quien alcance el equipo puede publicar comandos sin pasar por el gateway | `docker-compose.yml:38-39,49-53` | Media-alta | Sí en localhost |
-| R6 | Consola de Keycloak con `admin/admin`, modo `start-dev` y `sslRequired: none` | `docker-compose.yml:85-99` | Alta fuera de localhost | Sí |
-| R7 | Usuarios de demostración con contraseñas triviales y sin política de contraseñas | `realm-banco-preguntas.json:66-169` | Baja en demo | Sí, intencional |
-| R8 | Sin TLS en ningún tramo | `docker-compose.yml:96` | Alta en producción | Sí en localhost |
-| R9 | *Password grant* con cliente público. El PKCE declarado en el realm **no se usa** | `frontend/public/api.js:105`; `realm-banco-preguntas.json:59` | Media | Sí |
-| R10 | CORS `*` por defecto en el gateway y en los servicios | `application.yml:37`; `.env.example:2` | Media-baja (no hay cookies) | Sí |
-| R11 | Sin límite de peticiones (*rate limiting*) | `application.yml:30-33` | Media | Sí |
-| R12 | No se valida la audiencia (`aud`) del token; hoy solo hay un cliente | `application.yml:22-28` | Baja | Sí |
-| R13 | El frontend no envía CSP ni otras cabeceras de seguridad | `frontend/server.mjs:43,47` | Media-baja | Sí |
-| R14 | El frontend se cae con una URL malformada (`GET /%`); Docker lo reinicia | `frontend/server.mjs:31` | Baja-media | Sí |
-| R15 | Puertos publicados en `0.0.0.0` (visibles en la red local) | `docker-compose.yml:49-50,99,359,405` | Media en red compartida | Sí |
-| R16 | Endurecimiento parcial de contenedores: sin `read_only`, `cap_drop` ni `no-new-privileges`; imágenes por etiqueta, no por digest | `docker-compose.yml` | Baja | Sí |
-| R17 | Sin Bean Validation ni tope en el tamaño de página | `QuestionController.java:144-145` | Baja-media | Sí |
-| R18 | Dependencias de una línea sin soporte (sección 5.1) | `microservicios/pom.xml:11,28` | Alta | Plan de migración |
-| R19 | Monolito del corte 1: contraseñas en texto plano | `banco-preguntas/.../UsuarioImplRepository.java:52` | Media | Fuera de alcance, código histórico |
-| R20 | Sin auditoría de accesos ni registro de los 401 y 403 | — | Media | Sí |
+| R1 | Un estudiante podía leer una pregunta con su respuesta correcta | Alta | **Corregido**: solo autor, ADMINISTRADOR o REVISOR; verificado en ejecución (403) | #27 / #37 |
+| R2 | Un autor podía crear preguntas a nombre de otro | Media | **Corregido**: el autor sale de la identidad del token | #28 / #37 |
+| R3 | Observaciones de revisión y estado abiertos a cualquier autenticado | Media-baja | **Corregido** para las observaciones; el estado del ciclo de vida sigue legible (riesgo aceptado) | #29 / #37 |
+| R4 | Los microservicios confían en `X-User-*`; el modo depuración los exponía | Alta en depuración | **Mitigado**: el compose de depuración solo publica en `127.0.0.1`. El modelo de confianza se mantiene | #32 / #36 |
+| R5 | RabbitMQ publicado con `guest/guest` | Media-alta | **Mitigado**: solo en `127.0.0.1`. La credencial de demostración se mantiene | #32 / #36 |
+| R6 | Consola de Keycloak con `admin/admin` publicada | Alta fuera de localhost | **Mitigado**: solo en `127.0.0.1`. Sigue en `start-dev` | #32 / #36 |
+| R7 | Usuarios de demostración con contraseñas triviales | Baja en demo | Aceptado, intencional | — |
+| R8 | Sin TLS | Alta en producción | Aceptado en local | — |
+| R9 | *Password grant*; PKCE declarado pero sin usar | Media | Aceptado en el alcance del curso | — |
+| R10 | CORS `*` en gateway y servicios | Media-baja | **Corregido**: origen del frontend, métodos y cabeceras acotados; CORS retirado de los servicios | #31, #29 / #38, #37 |
+| R11 | Sin límite de peticiones | Media | **Corregido** en las rutas de autenticación: 20 por minuto y por IP | #31 / #38 |
+| R12 | No se validaba la audiencia del token | Baja | **Corregido**: se exige el cliente (`azp`/`aud`) y RS256 | #31 / #38 |
+| R13 | Frontend sin CSP ni cabeceras | Media-baja | **Corregido** | #33 / #36 |
+| R14 | El frontend se caía con `GET /%` | Baja-media | **Corregido**: responde 400 | #33 / #36 |
+| R15 | Puertos en `0.0.0.0` | Media | **Corregido**: `127.0.0.1` por defecto | #32 / #36 |
+| R16 | Contenedores sin endurecer | Baja | **Corregido** en los propios: sin capacidades, solo lectura, límites; imágenes con parches | #34 / #36, #39 |
+| R17 | Paginación sin tope | Baja-media | **Corregido** | #29 / #37 |
+| R18 | Spring Boot 3.3.4 sin soporte: 15 críticas y 67 altas | Alta | **Corregido**: Spring Boot 4.1.3; Trivy en 0 críticas y 0 altas | #30 / #38 |
+| R19 | Monolito del corte 1 con contraseñas en texto plano | Media | Aceptado: código histórico. Sus dependencias sí se actualizaron | — |
+| R20 | Sin auditoría de los 401 y 403 | Media | **Corregido**: logger `AUDITORIA_SEGURIDAD` | #31 / #38 |
 
-Dos precisiones para no afirmar de más en la sustentación:
+Dos precisiones que siguen vigentes para la sustentación:
 
 - **PKCE no es un control vigente.** Está declarado en el realm, pero el frontend inicia sesión con
   *password grant*.
-- **«El único camino a la API es el gateway»** es cierto para HTTP. RabbitMQ también publica su
-  puerto y los consumidores ejecutan los comandos que reciben (R5).
+- **CSRF está desactivado a propósito**: la API no usa cookies y el token viaja en la cabecera
+  `Authorization`.
 
-## 7. Plan de mejora
+## 7. Pendientes
 
-| Prioridad | Acción | Cierra |
-|---|---|---|
-| 1 | Migrar a una línea de Spring Boot y Spring Cloud con soporte | R18 |
-| 2 | Restringir el detalle de una pregunta por rol y dueño, y tomar el `authorId` de la identidad | R1, R2 |
-| 3 | Publicar RabbitMQ, Keycloak y PostgreSQL solo en `127.0.0.1` y exigir las contraseñas por variable, sin valor por defecto | R5, R6, R15 |
-| 4 | Fijar `FRONTEND_ORIGINS` al origen del frontend y añadir CSP en `server.mjs` | R10, R13 |
-| 5 | Capturar el error de `decodeURIComponent` en el frontend | R14 |
-| 6 | Proteger `main` con verificaciones obligatorias (`Pruebas` y `Seguridad`) | Canal |
-| 7 | Authorization Code + PKCE, TLS y Keycloak en modo `start` para un despliegue real | R6, R8, R9 |
+| Prioridad | Acción |
+|---|---|
+| 1 | Proteger `main` con verificaciones obligatorias desde **Settings → Rules** (issue #35) |
+| 2 | Authorization Code + PKCE, TLS y Keycloak en modo `start` para un despliegue real |
+| 3 | Limitar la lectura del REVISOR a las preguntas que tiene asignadas |
+| 4 | Contraseñas por variable sin valor por defecto |
 
 ## 8. Relación con OWASP Top 10 (2021)
 
@@ -333,6 +331,8 @@ Dos precisiones para no afirmar de más en la sustentación:
 | A09 Registro y monitoreo | Registro de fallos de sincronización y transiciones | Débil (R20) |
 | A10 SSRF | URL de destino fijas por configuración; ninguna entrada define una URL | Por diseño |
 
+La cobertura posterior a las correcciones está en la tabla 14 del informe técnico.
+
 ## 9. Cómo mostrarlo en la sustentación
 
 1. **Security → Overview** del repositorio: política publicada, reporte privado, Dependabot y secret
@@ -342,7 +342,8 @@ Dos precisiones para no afirmar de más en la sustentación:
 3. **Security → Code scanning** y **Dependabot**: los hallazgos reales, incluida la deuda de
    Spring Boot.
 4. Postman, carpeta «2. Seguridad»: los 401 y 403 en vivo y las cabeceras falsificadas ignoradas.
-5. Este registro, secciones 6 y 7: qué falta y en qué orden se atiende.
+5. **Issues**, filtro `label:seguridad`: cada hallazgo cerrado por su pull request.
+6. Este registro, sección 6, y el informe técnico: qué se corrigió y qué queda aceptado.
 
 Para repetir el análisis de secretos en local:
 

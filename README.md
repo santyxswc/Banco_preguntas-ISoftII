@@ -58,6 +58,7 @@ La primera construcción tarda unos minutos (descarga las dependencias de Maven)
 | RNF 2 · Arquitectura hexagonal en review-service | [`arquitectura/07-arquitectura-hexagonal.md`](arquitectura/07-arquitectura-hexagonal.md) |
 | RNF 3 · Docker Compose con volúmenes | [`arquitectura/09-docker-compose.md`](arquitectura/09-docker-compose.md) |
 | Seguridad · Registro DevSecOps (controles, línea base medida y riesgos residuales) | [`arquitectura/10-registro-seguridad-devsecops.md`](arquitectura/10-registro-seguridad-devsecops.md) |
+| **Seguridad · Informe técnico (hallazgos, correcciones y verificación)** | [`INFORME_TECNICO_SEGURIDAD.md`](INFORME_TECNICO_SEGURIDAD.md) · [PDF](INFORME_TECNICO_SEGURIDAD.pdf) |
 | Seguridad · Política y reporte de vulnerabilidades | [`SECURITY.md`](SECURITY.md) |
 | Colección de Postman (usuarios y roles en Keycloak, 401/403 y flujo HU-01 a HU-06) | [`microservicios/banco-preguntas-corte3.postman_collection.json`](microservicios/banco-preguntas-corte3.postman_collection.json) |
 | Tablero Scrum (Jira, proyecto SCRUM) | https://ingsoft2bancodepreguntas.atlassian.net |
@@ -233,7 +234,7 @@ Navegador ─▶ Frontend (:5173) ─ JWT ─▶ API Gateway (:8080) ─ X-User-
 ├── saberpro-domain/                  Taller 11 (DDD): dominio en Java puro, sin Spring ni JPA (solo JUnit 5)
 ├── banco-preguntas/                  Corte 1: monolito en capas (API REST; la GUI Swing se retiró)
 └── microservicios/                   Cortes 2 y 3: microservicios (Maven multi-módulo)
-    ├── pom.xml                       POM padre (Java 21, Spring Boot 3.3.4, Spring Cloud 2023.0)
+    ├── pom.xml                       POM padre (Java 21, Spring Boot 4.1.3, Spring Cloud 2025.1)
     ├── docker-compose.yml            Todo el sistema: servicios, PostgreSQL con volúmenes, RabbitMQ y Keycloak
     ├── Dockerfile                    Imagen multi-etapa común a los siete servicios
     ├── keycloak/                     Realm banco-preguntas que se importa al arrancar (roles, cliente, usuarios)
@@ -336,7 +337,7 @@ ver [`banco-preguntas/README.md`](banco-preguntas/README.md#ejecución).
 | Uso | Corte 1 (monolito) | Cortes 2 y 3 (microservicios) |
 |-----|--------------------|--------------------------|
 | Lenguaje y build | Java 21, Maven | Java 21, Maven multi-módulo |
-| Framework | — | Spring Boot 3.3, Spring Cloud Gateway 2023.0 |
+| Framework | — | Spring Boot 4.1, Spring Cloud Gateway 2025.1 |
 | Interfaz | Swing (retirada en el corte 2) | Frontend web HTML + CSS + JavaScript (servidor Node) |
 | Mensajería | Observer en memoria | RabbitMQ 3.13 (Spring AMQP) con DLQ |
 | Base de datos | PostgreSQL 16 + Flyway, H2 para pruebas | Una base por servicio con Spring Data JPA + Flyway (H2 / PostgreSQL): question_db, lifecycle_db, review_db y user_db |

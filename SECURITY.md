@@ -54,12 +54,15 @@ Fuera del alcance:
 | Capa | Control |
 |---|---|
 | Identidad | Keycloak como proveedor externo; ningún microservicio guarda contraseñas |
-| Autenticación | JWT RS256 validado en el API Gateway (firma por JWKS, emisor y vigencia) |
+| Autenticación | JWT RS256 validado en el API Gateway (firma por JWKS, emisor, vigencia y cliente); límite de intentos de inicio de sesión |
 | Autorización | Reglas por rol en el gateway y por dato en los servicios; cabeceras de identidad falsificadas se descartan |
-| Red | Solo el gateway, el frontend, Keycloak y RabbitMQ publican puertos; microservicios y bases quedan en la red interna |
-| Contenedores | Imágenes multi-etapa, usuario sin privilegios, límite de memoria en los servicios Java |
+| Red | Solo el gateway, el frontend, Keycloak y RabbitMQ publican puertos, y únicamente en `127.0.0.1`; CORS restringido al origen del frontend |
+| Auditoría | Los 401, 403 y 429 se registran en el gateway, sin el token |
+| Frontend | Content-Security-Policy sin `unsafe-inline` y cabeceras de seguridad |
+| Contenedores | Imágenes multi-etapa, usuario sin privilegios, sin capacidades, sistema de archivos de solo lectura y límites de memoria y procesos |
 | Canal de entrega | CodeQL, Gitleaks, revisión de dependencias y Trivy en cada pull request; Dependabot semanal |
 | Repositorio | Secret scanning con protección de push, alertas de Dependabot y reporte privado de vulnerabilidades |
 
-El detalle, con la evidencia en el código, la línea base medida y los riesgos residuales, está en
+Los hallazgos, sus correcciones y su verificación están en
+[`INFORME_TECNICO_SEGURIDAD.md`](INFORME_TECNICO_SEGURIDAD.md); la línea base y la evidencia en el código, en
 [`arquitectura/10-registro-seguridad-devsecops.md`](arquitectura/10-registro-seguridad-devsecops.md).

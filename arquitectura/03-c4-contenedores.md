@@ -11,13 +11,13 @@ Fuente editable: [`diagramas/c4-contenedores.mmd`](diagramas/c4-contenedores.mmd
 | Contenedor | Tecnología | Responsabilidad | Se comunica con |
 |---|---|---|---|
 | Frontend web | HTML + CSS + JavaScript, servidor estático Node, puerto 5173 (`frontend/`) | Pantallas de autor, administrador y revisor | API Gateway por JSON/HTTP (`frontend/public/config.js`) |
-| **API Gateway** | Spring Cloud Gateway 2023.0, puerto 8080 | Único punto de entrada. Enruta `/api/v1/*` al servicio correcto, aplica CORS y balancea entre instancias de question-service (perfil `escalado`) | Todos los servicios por HTTP |
-| user-service | Spring Boot 3.3, puerto 8083 | Usuarios, roles y login | — |
-| question-service | Spring Boot 3.3, puerto 8081, varias instancias | Autoría de preguntas | validation-service y lifecycle-service (REST), RabbitMQ |
-| validation-service | Spring Boot 3.3, puerto 8082 | Validación estructural | — |
-| lifecycle-service | Spring Boot 3.3, puerto 8084 | Estados y transiciones | RabbitMQ |
-| review-service | Spring Boot 3.3 + Spring Data JPA, puerto 8085 | Asignaciones y evaluaciones | question, user y lifecycle (REST), review_db, RabbitMQ |
-| notification-service | Spring Boot 3.3 + Spring Mail, puerto 8086 | Notificaciones por eventos y correo | RabbitMQ, user-service (REST), SMTP |
+| **API Gateway** | Spring Cloud Gateway 2025.1, puerto 8080 | Único punto de entrada. Enruta `/api/v1/*` al servicio correcto, aplica CORS y balancea entre instancias de question-service (perfil `escalado`) | Todos los servicios por HTTP |
+| user-service | Spring Boot 4.1, puerto 8083 | Usuarios, roles y login | — |
+| question-service | Spring Boot 4.1, puerto 8081, varias instancias | Autoría de preguntas | validation-service y lifecycle-service (REST), RabbitMQ |
+| validation-service | Spring Boot 4.1, puerto 8082 | Validación estructural | — |
+| lifecycle-service | Spring Boot 4.1, puerto 8084 | Estados y transiciones | RabbitMQ |
+| review-service | Spring Boot 4.1 + Spring Data JPA, puerto 8085 | Asignaciones y evaluaciones | question, user y lifecycle (REST), review_db, RabbitMQ |
+| notification-service | Spring Boot 4.1 + Spring Mail, puerto 8086 | Notificaciones por eventos y correo | RabbitMQ, user-service (REST), SMTP |
 | RabbitMQ | RabbitMQ 3.13 | `banco.exchange` para eventos y `banco.dlx` para mensajes fallidos | — |
 | review_db | H2 en archivo (desarrollo) / PostgreSQL (`REVIEW_DB_URL`) | Tablas `asignacion` y `revision` | — |
 

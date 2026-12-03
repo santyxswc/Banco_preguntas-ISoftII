@@ -41,7 +41,8 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package \
 # ---------- Etapa 2: ejecución (solo JRE, usuario sin privilegios) ----------
 FROM eclipse-temurin:21-jre-alpine AS runtime
 ARG SERVICE
-RUN addgroup -S app && adduser -S app -G app
+# Parches de seguridad del sistema base publicados después de la imagen, y usuario sin privilegios
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build /jars/${SERVICE}.jar app.jar
 USER app
