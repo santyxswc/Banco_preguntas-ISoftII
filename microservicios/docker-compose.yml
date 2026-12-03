@@ -39,7 +39,7 @@ x-servicio-java: &servicio-java
     - /tmp:size=64m,mode=1777              # Spring Boot y Tomcat necesitan /tmp escribible (en memoria)
 
 x-postgres: &postgres
-  image: postgres:16-alpine
+  image: postgres:19-alpine
   restart: unless-stopped
   networks: [bp-net]
 
