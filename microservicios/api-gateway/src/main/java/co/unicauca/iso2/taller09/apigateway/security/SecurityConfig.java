@@ -11,6 +11,11 @@ import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
 import org.springframework.security.web.server.authorization.ServerAccessDeniedHandler;
@@ -84,6 +89,30 @@ public class SecurityConfig {
                         .authenticationEntryPoint(unauthorized())
                         .accessDeniedHandler(forbidden()))
                 .build();
+    }
+
+    /**
+     * Decodificador de los JWT de Keycloak. Además de la firma contra las llaves públicas (JWKS):
+     * <ul>
+     *   <li>solo acepta <b>RS256</b>: un token firmado con otro algoritmo (o con {@code none}) se rechaza;</li>
+     *   <li>valida el emisor ({@code iss}) y la vigencia ({@code exp}, {@code nbf});</li>
+     *   <li>exige que el token sea de un cliente esperado ({@code azp} o {@code aud}), configurable con
+     *       {@code keycloak.client-id} (varios separados por comas).</li>
+     * </ul>
+     * Las llaves se descargan en la primera petición, así el gateway arranca aunque Keycloak tarde.
+     */
+    @Bean
+    public ReactiveJwtDecoder jwtDecoder(
+            @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}") String jwkSetUri,
+            @Value("${keycloak.issuer}") String issuer,
+            @Value("${keycloak.client-id:banco-preguntas-frontend}") String clientIds) {
+        NimbusReactiveJwtDecoder decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwkSetUri)
+                .jwsAlgorithm(SignatureAlgorithm.RS256)
+                .build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(issuer),
+                new AuthorizedClientValidator(csv(clientIds))));
+        return decoder;
     }
 
     /**

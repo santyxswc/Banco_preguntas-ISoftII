@@ -17,6 +17,9 @@ keycloak:
   realm: ${KEYCLOAK_REALM:banco-preguntas}
   # Emisor esperado en el claim "iss": la URL pública de Keycloak, igual dentro y fuera de Docker
   issuer: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/${keycloak.realm}}
+  # Cliente(s) de Keycloak cuyos tokens acepta el gateway: se compara con el claim "azp" (o "aud").
+  # Varios clientes se separan con comas. Un token del realm emitido para otro cliente se rechaza con 401.
+  client-id: ${KEYCLOAK_CLIENT_ID:banco-preguntas-frontend}
 
 identity:
   user-service-url: ${USER_SERVICE_URL:http://localhost:8083}
@@ -32,6 +35,8 @@ spring:
           # Con jwk-set-uri las llaves se descargan en la primera petición: el gateway arranca aunque Keycloak tarde
           jwk-set-uri: ${keycloak.url}/realms/${keycloak.realm}/protocol/openid-connect/certs
           issuer-uri: ${keycloak.issuer}
+          # Único algoritmo de firma aceptado (también fijado en SecurityConfig.jwtDecoder)
+          jws-algorithms: RS256
   cloud:
     gateway:
       # Spring Cloud Gateway 5: las propiedades del servidor reactivo viven en spring.cloud.gateway.server.webflux.*
