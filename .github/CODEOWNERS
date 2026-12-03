@@ -1,0 +1,10 @@
+# Responsables de revisar los cambios. Lo sensible para la seguridad exige revisión explícita.
+*                                   @santyxswc
+
+/.github/                           @santyxswc
+/SECURITY.md                        @santyxswc
+/microservicios/api-gateway/        @santyxswc
+/microservicios/keycloak/           @santyxswc
+/microservicios/docker-compose.yml  @santyxswc
+/microservicios/Dockerfile          @santyxswc
+/frontend/Dockerfile                @santyxswc

@@ -1,0 +1,14 @@
+# Configuración de Gitleaks: reglas por defecto más las excepciones revisadas a mano.
+# Cada excepción está justificada en arquitectura/10-registro-seguridad-devsecops.md.
+title = "Banco de Preguntas - Gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Falsos positivos revisados: URL JDBC de la base de Keycloak y constante de una prueba unitaria ya retirada"
+regexTarget = "line"
+regexes = [
+  '''jdbc:postgresql://keycloak-db:5432/keycloak''',
+  '''secreto-de-pruebas-1234''',
+]

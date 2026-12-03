@@ -11,6 +11,7 @@
 | [07-arquitectura-hexagonal.md](07-arquitectura-hexagonal.md) | RNF #2 (Corte 3) | Arquitectura limpia hexagonal en `review-service`: capas, regla de dependencias, tabla puerto→adaptador y lógica de dominio |
 | [08-seguridad-keycloak-jwt.md](08-seguridad-keycloak-jwt.md) | RNF #1 (Corte 3) | Autenticación y autorización con JWT y Keycloak: flujo, reglas por rol, realm y gestión de usuarios con Postman |
 | [09-docker-compose.md](09-docker-compose.md) | RNF #3 (Corte 3) | Despliegue con Docker Compose: contenedores, volúmenes por base de datos y evidencia de persistencia |
+| [10-registro-seguridad-devsecops.md](10-registro-seguridad-devsecops.md) | Seguridad (Corte 3) | Registro de seguridad y canal DevSecOps: controles con evidencia, análisis automáticos en CI, línea base medida, riesgos residuales y relación con OWASP Top 10 |
 
 Los diagramas están en `diagramas/`: el `.png` sirve para el documento Word y el video, y el `.mmd` (Mermaid) es la fuente editable. Incluye C4 niveles 1 a 3 (`c4-contexto`, `c4-contenedores`, `c4-componentes`), UML de clases y de secuencia (`uml-clases`, `uml-secuencia`), contextos delimitados (`contextos`) y las capturas del Sprint 2 en Jira (`sprint2-jira-lista.png`, `sprint2-jira-resumen.png`).
 
