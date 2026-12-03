@@ -69,6 +69,10 @@ llama a `/api/v1/auth/logout`. Los usuarios y roles se administran en Keycloak (
 | Revisor | `revisor1` / `revisor123` | Preguntas asignadas paginadas · Aprobar o rechazar con observaciones | HU-05 |
 | Todos | — | Notificaciones recibidas (correo enviado por notification-service) | HU-04, HU-05, HU-06 |
 
+La pestaña **Resumen** del administrador:
+
+![Resumen del banco para el administrador](../arquitectura/diagramas/frontend-resumen-admin.png)
+
 ## Archivos
 
 | Archivo | Responsabilidad |

@@ -156,6 +156,7 @@ apareció y en qué commit se corrigió.
 | Sin `pull_request_target` ni expresiones de evento dentro de `run` | Inyección de comandos desde el título o la rama de un PR |
 | Dependabot actualiza los SHA de las acciones | Que fijar por SHA deje las acciones obsoletas |
 | Las dependencias de Maven se descargan antes de las pruebas, con reintentos | Que un límite transitorio de Maven Central (HTTP 429) haga fallar el canal sin que el código tenga la culpa |
+| La construcción de la imagen (`microservicios/Dockerfile`) reintenta la descarga y el empaquetado, y falla si se agotan los intentos | El mismo límite dentro de `docker build`, sin ocultar un error real |
 
 ### 3.3 Dependabot
 
@@ -425,6 +426,35 @@ hallazgo que queda pendiente.
 
 Cada descarte quedó registrado en GitHub con su motivo y su comentario.
 
+### 5.11 Cambio posterior: resumen del banco para el administrador
+
+Después de cerrar los hallazgos se agregó al frontend la pestaña **Resumen**: una gráfica circular
+con las preguntas por estado, el total al centro y una tabla con cantidades y porcentajes. Retoma
+la vista Observer de la interfaz Swing del primer corte; en la web no hay un sujeto en memoria al
+que suscribirse, así que la vista consulta al API cada 10 segundos mientras está abierta. Se
+revisó con los mismos criterios que el resto del trabajo, para confirmar que una función nueva no
+reabre lo corregido.
+
+![Resumen del banco para el administrador](arquitectura/diagramas/frontend-resumen-admin.png)
+
+**Figura 1.** Pestaña Resumen con la sesión del administrador. Elaboración propia.
+
+**Tabla 18.** Revisión de seguridad de la vista de resumen. Elaboración propia.
+
+| Aspecto | Cómo queda |
+|---|---|
+| Quién la ve | Solo el rol `ADMINISTRADOR`: la pestaña no se construye para los demás roles |
+| Dónde se aplica el control | En el servidor, no en la pestaña. La vista usa `GET /api/v1/preguntas?status=…&size=1`, que ya filtra por identidad: con las mismas consultas el administrador obtiene 35 preguntas, `autor1` solo las 20 suyas y `estudiante1` ninguna |
+| Superficie nueva | Ninguna: no hay endpoints, permisos ni dependencias nuevas |
+| Datos que viajan | Solo el total por estado que informa la paginación (`size=1`), no el contenido de las preguntas |
+| CSP | El SVG se crea con el DOM (`createElementNS`) y los colores van en atributos, sin `style` en línea ni scripts en línea; la política de la sección 5.7 no cambió |
+| Inyección en HTML | Los textos de la gráfica se escriben con `textContent` y los de la tabla pasan por `esc()` |
+| Carga sobre el API | 6 consultas cada 10 segundos, solo con la pestaña abierta; el refresco se detiene al cambiar de pestaña y al cerrar sesión |
+
+**Verificación.** En un navegador sin interfaz contra el stack real: el administrador ve la pestaña
+con los datos de la base, el autor no la ve y no se registra ninguna violación de la CSP. El pull
+request #43 pasó las 15 comprobaciones del canal y *Code scanning* siguió en 0 alertas abiertas.
+
 ## 6. Migración de dependencias
 
 ### 6.1 Decisión
@@ -587,6 +617,9 @@ comprobó que fallan al deshacer el arreglo.
 | #37 | Autorización por dato, límites y registro | `547efb1` |
 | #38 | Spring Boot 4.1 y endurecimiento del gateway | `6321703` |
 | #39 | Parches de las imágenes base e informe técnico | `1074e7b` |
+| #40 | Reintentos de descarga de Maven en el canal | `508e51d` |
+| #41, #42 | Banco de preguntas de demostración y retiro de entregables del repositorio | `c11c30e`, `da584e7` |
+| #43 | Resumen del banco para el administrador y reintentos en la construcción de la imagen | `705e23a` |
 
 Dónde verlo en GitHub:
 
