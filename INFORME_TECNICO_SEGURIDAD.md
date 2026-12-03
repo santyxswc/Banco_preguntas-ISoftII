@@ -67,6 +67,7 @@ sistema en ejecución.
 | Secretos reales en el historial (Gitleaks, 94 commits) | 0 | 0 |
 | Hallazgos de autorización explotables | 3 | 0 |
 | Alertas de CodeQL abiertas | 11 | 0 (3 corregidas en el código y 8 valoradas y descartadas con justificación) |
+| Alertas abiertas en *Security → Code scanning* (primera ejecución del canal) | 292 | 0 |
 | Pruebas automáticas de los microservicios | 160 | 230 |
 | Pruebas automáticas del frontend | 0 | 10 |
 | Spring Boot | 3.3.4, sin soporte | 4.1.3, con soporte hasta julio de 2027 |
@@ -154,6 +155,7 @@ apareció y en qué commit se corrigió.
 | `persist-credentials: false` en cada `checkout` | Que el token quede accesible para el código del PR |
 | Sin `pull_request_target` ni expresiones de evento dentro de `run` | Inyección de comandos desde el título o la rama de un PR |
 | Dependabot actualiza los SHA de las acciones | Que fijar por SHA deje las acciones obsoletas |
+| Las dependencias de Maven se descargan antes de las pruebas, con reintentos | Que un límite transitorio de Maven Central (HTTP 429) haga fallar el canal sin que el código tenga la culpa |
 
 ### 3.3 Dependabot
 
@@ -517,18 +519,19 @@ con un JWKS local; aquí se confirmaron contra el Keycloak real.
 
 ## 8. Resultados: antes y después
 
-**Tabla 12.** Alertas de *Code scanning* en GitHub tras fusionar los PR #36, #37 y #38. Elaboración propia.
+**Tabla 12.** Alertas de *Code scanning* en GitHub al cierre del trabajo (rama `main`, commit `1074e7b`). Elaboración propia.
 
-| Herramienta | Corregidas | Abiertas |
-|---|---|---|
-| Trivy · críticas | 6 | 0 |
-| Trivy · altas | 75 | 35, todas de las imágenes base; las cierra el PR #39 |
-| Trivy · medias y bajas | 131 | 45 |
-| CodeQL | 3 | 0 (8 descartadas con justificación) |
+| Herramienta | Corregidas | Descartadas con justificación | Abiertas |
+|---|---|---|---|
+| Trivy · críticas | 6 | 0 | 0 |
+| Trivy · altas | 110 | 0 | 0 |
+| Trivy · medias y bajas | 176 | 0 | 0 |
+| CodeQL | 4 | 8 | 0 |
 
-GitHub cuenta una alerta por archivo y regla, por eso estas cifras no coinciden una a una con las de
-Trivy de la tabla 10. El PR #39 se midió en local sobre las dos imágenes reconstruidas: 0 altas o
-críticas con arreglo.
+**No queda ninguna alerta abierta.** GitHub cuenta una alerta por archivo y regla e incluye las
+imágenes, por eso estas cifras no coinciden una a una con las de Trivy de la tabla 10. De las cuatro
+alertas de CodeQL que GitHub marca como corregidas, tres lo son por cambios en el código; la cuarta
+es la de CSRF, que cambió de línea al editar el archivo y se descartó en su nueva ubicación.
 
 **Tabla 13.** Pruebas automáticas. Elaboración propia.
 
@@ -583,7 +586,7 @@ comprobó que fallan al deshacer el arreglo.
 | #36 | Puertos, contenedores y frontend | `20a9e0f` |
 | #37 | Autorización por dato, límites y registro | `547efb1` |
 | #38 | Spring Boot 4.1 y endurecimiento del gateway | `6321703` |
-| #39 | Parches de las imágenes base e informe técnico | — |
+| #39 | Parches de las imágenes base e informe técnico | `1074e7b` |
 
 Dónde verlo en GitHub:
 
