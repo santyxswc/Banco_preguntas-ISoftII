@@ -43,6 +43,12 @@ docker compose up -d --build     # 15 contenedores: frontend, gateway, 6 servici
 | Keycloak (usuarios y roles) | http://localhost:8180 | `admin` / `admin` |
 | RabbitMQ | http://localhost:15672 | `guest` / `guest` |
 
+Al entrar como `admin` se abre la pestaña **Resumen**: una gráfica circular con las preguntas por
+estado (borrador, pendiente de revisión, en revisión, aprobada, rechazada y publicada) que se
+actualiza sola cada 10 segundos. Solo la ve el administrador.
+
+![Resumen del banco para el administrador](arquitectura/diagramas/frontend-resumen-admin.png)
+
 La primera construcción tarda unos minutos (descarga las dependencias de Maven). Si el puerto
 8080 está ocupado: `GATEWAY_PORT=8088 docker compose up -d --build`. Para detener:
 `docker compose down` (los datos quedan en los volúmenes; con `-v` se borran).
