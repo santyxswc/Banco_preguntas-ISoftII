@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.reviewservice.infrastructure.messaging;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.constants.RabbitMQConstants;
 import co.unicauca.iso2.taller09.common.messages.ReviewCompleted;
 import co.unicauca.iso2.taller09.common.messages.ReviewerAssigned;
@@ -36,9 +37,9 @@ public class RabbitReviewEventPublisher implements ReviewEventPublisher {
                 message.getMessageProperties().setMessageId(operationId);
                 return message;
             });
-            log.info("Evento publicado en {} con operationId={}", routingKey, operationId);
+            log.info("Evento publicado en {} con operationId={}", routingKey, LogSanitizer.clean(operationId));
         } catch (AmqpException e) {
-            log.error("No se pudo publicar el evento {} (operationId={}): {}", routingKey, operationId, e.getMessage());
+            log.error("No se pudo publicar el evento {} (operationId={}): {}", routingKey, LogSanitizer.clean(operationId), LogSanitizer.clean(e.getMessage()));
         }
     }
 }
