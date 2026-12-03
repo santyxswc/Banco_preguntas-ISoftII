@@ -160,3 +160,23 @@ footer { text-align: center; padding: 20px 16px; font-size: .85rem; }
     padding: 10px 12px; border-radius: 6px; margin-top: 12px;
 }
 .observations-note ul { margin: 6px 0 0; padding-left: 18px; }
+
+
+/* Resumen del banco (administrador): gráfica circular por estado y su tabla */
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
+.donut { margin: 0; flex: 0 0 260px; max-width: 100%; }
+.donut svg { display: block; width: 100%; height: auto; }
+/* Separación de 2 px entre sectores con el color de la superficie */
+.donut .slice { stroke: var(--surface); stroke-width: 2; stroke-linejoin: round; transition: opacity .15s; }
+.donut .donut-total { fill: var(--text); font-size: 34px; font-weight: 700; text-anchor: middle; }
+.donut .donut-caption { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.donut .empty-ring { fill: none; stroke: var(--border); stroke-width: 36; }
+.summary-table { flex: 1 1 280px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.summary-table th, .summary-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.summary-table th { color: var(--muted); font-weight: 600; font-size: .85em; }
+.summary-table .num { text-align: right; }
+.summary-table tfoot td { font-weight: 700; border-bottom: none; }
+.summary-table tr { transition: opacity .15s; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); margin-right: 8px; vertical-align: -1px; }
+#tab-summary .dim { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .donut .slice, .summary-table tr { transition: none; } }
