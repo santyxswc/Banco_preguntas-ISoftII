@@ -51,15 +51,13 @@ La primera construcción tarda unos minutos (descarga las dependencias de Maven)
 
 | Entregable | Enlace |
 |---|---|
-| **Documento de arquitectura (PDF)** | [`DOCUMENTO_ARQUITECTURA_CORTE3.pdf`](DOCUMENTO_ARQUITECTURA_CORTE3.pdf) |
-| Documento de arquitectura (Markdown, fuente) | [`DOCUMENTO_ARQUITECTURA_CORTE3.md`](DOCUMENTO_ARQUITECTURA_CORTE3.md) |
-| RF 6 · Historial de revisiones y versión mejorada (HU-06) | [criterios de aceptación](DOCUMENTO_ARQUITECTURA_CORTE3.md#16-hu-06--ver-el-historial-de-revisiones-y-generar-una-versión-mejorada-autor--nueva-en-el-corte-3) |
 | RNF 1 · JWT con Keycloak | [`arquitectura/08-seguridad-keycloak-jwt.md`](arquitectura/08-seguridad-keycloak-jwt.md) |
 | RNF 2 · Arquitectura hexagonal en review-service | [`arquitectura/07-arquitectura-hexagonal.md`](arquitectura/07-arquitectura-hexagonal.md) |
 | RNF 3 · Docker Compose con volúmenes | [`arquitectura/09-docker-compose.md`](arquitectura/09-docker-compose.md) |
 | Seguridad · Registro DevSecOps (controles, línea base medida y riesgos residuales) | [`arquitectura/10-registro-seguridad-devsecops.md`](arquitectura/10-registro-seguridad-devsecops.md) |
 | **Seguridad · Informe técnico (hallazgos, correcciones y verificación)** | [`INFORME_TECNICO_SEGURIDAD.md`](INFORME_TECNICO_SEGURIDAD.md) · [PDF](INFORME_TECNICO_SEGURIDAD.pdf) |
 | Seguridad · Política y reporte de vulnerabilidades | [`SECURITY.md`](SECURITY.md) |
+| Banco de demostración: 33 preguntas en las seis competencias, que se cargan solas al arrancar | [`preguntas-demo.json`](microservicios/question-service/src/main/resources/demo/preguntas-demo.json) |
 | Colección de Postman (usuarios y roles en Keycloak, 401/403 y flujo HU-01 a HU-06) | [`microservicios/banco-preguntas-corte3.postman_collection.json`](microservicios/banco-preguntas-corte3.postman_collection.json) |
 | Tablero Scrum (Jira, proyecto SCRUM) | https://ingsoft2bancodepreguntas.atlassian.net |
 | Sustentación del corte 3 | Presencial, con todos los integrantes (no requiere video) |
@@ -69,9 +67,6 @@ La primera construcción tarda unos minutos (descarga las dependencias de Maven)
 | Entregable | Enlace |
 |---|---|
 | Video de sustentación (YouTube) | https://youtu.be/B-chmKrIsbY |
-| **Documento de arquitectura (PDF para entregar, formato de la plantilla institucional)** | [`DOCUMENTO_ARQUITECTURA_CORTE2.pdf`](DOCUMENTO_ARQUITECTURA_CORTE2.pdf) |
-| Documento de arquitectura (Word editable, fuente del PDF) | [`DOCUMENTO_ARQUITECTURA_CORTE2.docx`](DOCUMENTO_ARQUITECTURA_CORTE2.docx) |
-| Documento de arquitectura (Markdown) | [`DOCUMENTO_ARQUITECTURA_CORTE2.md`](DOCUMENTO_ARQUITECTURA_CORTE2.md) |
 | Repositorio Git | https://github.com/santyxswc/Banco_preguntas-ISoftII |
 | Resultados de la prueba de carga (k6, 1 y 2 instancias) | [`microservicios/pruebas-carga/resultados/comparacion.md`](microservicios/pruebas-carga/resultados/comparacion.md) |
 | Tablero del Sprint 2 (Jira, proyecto SCRUM) | https://ingsoft2bancodepreguntas.atlassian.net · capturas en [`arquitectura/diagramas/sprint2-jira-lista.png`](arquitectura/diagramas/sprint2-jira-lista.png) y [`sprint2-jira-resumen.png`](arquitectura/diagramas/sprint2-jira-resumen.png) |
@@ -96,14 +91,13 @@ El proyecto se desarrolla en tres iteraciones, una por corte:
 | Corte | Iteración | Estilo arquitectónico | Estado |
 |-------|-----------|-----------------------|--------|
 | 1 | Monolito en capas | 3 capas + MVC, principios SOLID y patrones GoF | ✅ Entregado |
-| 2 | Refactorización distribuida | Microservicios + arquitectura orientada a eventos, frontend web separado por API REST | ✅ Implementado ([documento de arquitectura](DOCUMENTO_ARQUITECTURA_CORTE2.md)) |
-| 3 | Evolución de la solución distribuida | Arquitectura hexagonal en review-service, HU-06, autenticación y autorización con JWT y Keycloak, y despliegue con Docker Compose | ✅ Implementado ([documento de arquitectura](DOCUMENTO_ARQUITECTURA_CORTE3.md)) |
+| 2 | Refactorización distribuida | Microservicios + arquitectura orientada a eventos, frontend web separado por API REST | ✅ Implementado |
+| 3 | Evolución de la solución distribuida | Arquitectura hexagonal en review-service, HU-06, autenticación y autorización con JWT y Keycloak, y despliegue con Docker Compose | ✅ Implementado |
 
 ## Historias de usuario
 
 Historias de las tres iteraciones, implementadas en los microservicios
-y el frontend web. Los criterios de aceptación están en el
-[documento de arquitectura](DOCUMENTO_ARQUITECTURA_CORTE3.md#1-historias-de-usuario-tres-iteraciones).
+y el frontend web.
 
 | HU | Rol | Historia | Corte 1 (monolito) | Corte 2 (microservicios) |
 |----|-----|----------|--------------------|--------------------------|
@@ -176,12 +170,8 @@ Documentación de esta iteración:
 
 | Documento | Contenido |
 |---|---|
-| [`DOCUMENTO_ARQUITECTURA_CORTE2.md`](DOCUMENTO_ARQUITECTURA_CORTE2.md) / [`.pdf`](DOCUMENTO_ARQUITECTURA_CORTE2.pdf) / [`.docx`](DOCUMENTO_ARQUITECTURA_CORTE2.docx) | Documento de entrega con la estructura de la plantilla institucional: HU con criterios de aceptación, Sprint 2 en Jira, escalabilidad, C4 + UML, contextos, patrones, API, pruebas, enlaces del video y del repositorio |
 | [`arquitectura/`](arquitectura/README.md) | Contextos delimitados, contratos REST/eventos, C4 de contenedores, escenario de escalabilidad y entrega garantizada |
 | [`frontend/README.md`](frontend/README.md) | Pantallas por rol y cómo ejecutar el frontend |
-| [`TALLER09_DOCUMENTACION.md`](TALLER09_DOCUMENTACION.md) | Taller 09: comunicación síncrona y asíncrona, colección de Postman |
-| [`TALLER10_JPA_DOCUMENTACION.md`](TALLER10_JPA_DOCUMENTACION.md) | Taller 10: persistencia limpia con JPA |
-| [`TALLER11_DDD_DOCUMENTACION.md`](TALLER11_DDD_DOCUMENTACION.md) | Taller 11: DDD estratégico y táctico |
 
 ### Corte 3 — Arquitectura limpia, seguridad y contenedores
 
@@ -212,7 +202,6 @@ Navegador ─▶ Frontend (:5173) ─ JWT ─▶ API Gateway (:8080) ─ X-User-
 
 | Documento | Contenido |
 |---|---|
-| [`DOCUMENTO_ARQUITECTURA_CORTE3.md`](DOCUMENTO_ARQUITECTURA_CORTE3.md) / [`.pdf`](DOCUMENTO_ARQUITECTURA_CORTE3.pdf) | Documento de entrega: HU de las tres iteraciones, sprints, escenarios de modificabilidad y escalabilidad, C4 de las iteraciones 2 y 3, patrones, pruebas y evidencia de Keycloak y Docker Compose |
 | [`arquitectura/07-arquitectura-hexagonal.md`](arquitectura/07-arquitectura-hexagonal.md) | Capas, regla de dependencias y tabla puerto → adaptador |
 | [`arquitectura/08-seguridad-keycloak-jwt.md`](arquitectura/08-seguridad-keycloak-jwt.md) | Flujo del JWT, reglas por rol, realm y gestión de usuarios con Postman |
 | [`arquitectura/09-docker-compose.md`](arquitectura/09-docker-compose.md) | Contenedores, volúmenes y evidencia de persistencia |
@@ -223,11 +212,8 @@ Navegador ─▶ Frontend (:5173) ─ JWT ─▶ API Gateway (:8080) ─ X-User-
 ```
 .
 ├── README.md                         Este archivo: visión general del proyecto
-├── DOCUMENTO_ARQUITECTURA_CORTE3.md  Documento de arquitectura del corte 3 (entrega) y su PDF
-├── DOCUMENTO_ARQUITECTURA_CORTE2.md  Documento de arquitectura del corte 2 (entrega)
-├── DOCUMENTO_ARQUITECTURA_CORTE2.pdf   El mismo documento en PDF con la plantilla institucional (entrega)
-├── DOCUMENTO_ARQUITECTURA_CORTE2.docx  Fuente editable en Word del PDF
-├── TALLER09/10/11_*.md               Documentación de los talleres de laboratorio
+├── INFORME_TECNICO_SEGURIDAD.md      Informe técnico de seguridad (hallazgos, correcciones y verificación) y su PDF
+├── SECURITY.md                       Política de seguridad y reporte de vulnerabilidades
 ├── .github/workflows/                CI: pruebas del monolito, de los microservicios y del frontend
 ├── arquitectura/                     Contextos, contratos, C4, escalabilidad, guion del video y diagramas (.mmd/.png)
 ├── frontend/                         Frontend web (HTML + JS) que consume la API del gateway (:5173)

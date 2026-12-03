@@ -17,7 +17,7 @@ Historia técnica **HU-T16.1** (SCRUM-115). Duración máxima: **15 minutos**. N
    - Consola de RabbitMQ: http://localhost:15672 (guest/guest)
    - El repositorio en GitHub (commits y Actions)
    - El tablero del Sprint 2 en Jira
-3. Abrir `DOCUMENTO_ARQUITECTURA_CORTE2.md` en la vista previa de IntelliJ y dejar visibles las ventanas de consola de notification-service y lifecycle-service.
+3. Abrir el documento de arquitectura en la vista previa de IntelliJ y dejar visibles las ventanas de consola de notification-service y lifecycle-service.
 4. Tener corrida la prueba de carga (`pruebas-carga\comparar-resultados.ps1`) para mostrar la tabla de resultados.
 5. Usuarios de la demo: `autor1 / autor123`, `admin / admin123`, `revisor1 / revisor123`, `revisor2 / revisor123`.
 
@@ -97,5 +97,5 @@ Si sobra tiempo en algún bloque, no se rellena: es mejor terminar en 14:30 que 
 ## Después de grabar
 
 1. Subir a YouTube como **No listado**, sin acelerar.
-2. Pegar el enlace en la sección 11 del documento (`DOCUMENTO_ARQUITECTURA_CORTE2.md`) y en el README.
+2. Pegar el enlace en la sección 11 del documento de arquitectura y en el README.
 3. Verificar que el video dure 15:00 o menos.

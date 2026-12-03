@@ -1,9 +1,9 @@
-"""Exporta DOCUMENTO_ARQUITECTURA_CORTE3.md a PDF.
+"""Exporta un documento Markdown con portada (como INFORME_TECNICO_SEGURIDAD.md) a PDF.
 
 Uso (desde la raíz del repositorio; requiere Python 3 con el paquete `markdown` y Chromium o Chrome):
 
-    python3 arquitectura/exportar-pdf.py DOCUMENTO_ARQUITECTURA_CORTE3.md documento.html
-    chromium --headless --no-pdf-header-footer --print-to-pdf=DOCUMENTO_ARQUITECTURA_CORTE3.pdf documento.html
+    python3 arquitectura/exportar-pdf.py INFORME_TECNICO_SEGURIDAD.md documento.html
+    chromium --headless --no-pdf-header-footer --print-to-pdf=INFORME_TECNICO_SEGURIDAD.pdf documento.html
     rm documento.html
 
 El HTML debe quedar en la raíz para que las rutas de las imágenes (arquitectura/diagramas/...) funcionen.
