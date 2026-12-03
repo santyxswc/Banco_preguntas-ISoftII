@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.notificationservice.consumer;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.constants.RabbitMQConstants;
 import co.unicauca.iso2.taller09.common.enums.NotificationType;
 import co.unicauca.iso2.taller09.common.messages.QuestionSubmittedForReview;
@@ -36,7 +37,7 @@ public class QuestionSubmittedConsumer {
     @RabbitListener(queues = RabbitMQConstants.QUEUE_QUESTION_SUBMITTED_EVENT)
     public void handleQuestionSubmitted(QuestionSubmittedForReview event) {
         if (processedEvents.alreadyProcessed(EVENT, event.getOperationId())) {
-            log.info("Evento PreguntaEnviadaARevision duplicado ignorado: operationId={}", event.getOperationId());
+            log.info("Evento PreguntaEnviadaARevision duplicado ignorado: operationId={}", LogSanitizer.clean(event.getOperationId()));
             return;
         }
         boolean improved = event.improvedVersion();

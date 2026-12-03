@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.notificationservice.consumer;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.constants.RabbitMQConstants;
 import co.unicauca.iso2.taller09.common.enums.NotificationType;
 import co.unicauca.iso2.taller09.common.messages.ReviewerAssigned;
@@ -32,7 +33,7 @@ public class ReviewerAssignedConsumer {
     @RabbitListener(queues = RabbitMQConstants.QUEUE_REVIEWER_ASSIGNED)
     public void handleReviewerAssigned(ReviewerAssigned event) {
         if (processedEvents.alreadyProcessed("ReviewerAssigned", event.getOperationId())) {
-            log.info("Evento RevisorAsignado duplicado ignorado: operationId={}", event.getOperationId());
+            log.info("Evento RevisorAsignado duplicado ignorado: operationId={}", LogSanitizer.clean(event.getOperationId()));
             return;
         }
         log.info("Evento RevisorAsignado recibido: questionId={}, reviewerId={}, assignedBy={}",

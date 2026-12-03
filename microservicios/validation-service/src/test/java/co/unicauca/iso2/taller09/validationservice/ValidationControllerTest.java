@@ -7,7 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -64,5 +67,18 @@ class ValidationControllerTest {
         assertNotNull(response.getBody());
         assertFalse(response.getBody().isValid());
         assertFalse(response.getBody().getErrors().isEmpty());
+    }
+
+    @Test
+    void testElServicioNoRespondeCabecerasCors() {
+        // El navegador solo habla con el gateway, que es quien gestiona CORS
+        HttpHeaders headers = new HttpHeaders();
+        headers.setOrigin("http://sitio-ajeno.example");
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        ResponseEntity<String> response = restTemplate.postForEntity("/validate", new HttpEntity<>("{}", headers), String.class);
+
+        assertNotEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertNull(response.getHeaders().getAccessControlAllowOrigin());
     }
 }

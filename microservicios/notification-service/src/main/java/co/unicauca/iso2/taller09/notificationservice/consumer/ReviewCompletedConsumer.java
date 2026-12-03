@@ -1,5 +1,6 @@
 package co.unicauca.iso2.taller09.notificationservice.consumer;
 
+import co.unicauca.iso2.taller09.common.logging.LogSanitizer;
 import co.unicauca.iso2.taller09.common.constants.RabbitMQConstants;
 import co.unicauca.iso2.taller09.common.enums.NotificationType;
 import co.unicauca.iso2.taller09.common.enums.QuestionStatus;
@@ -39,7 +40,7 @@ public class ReviewCompletedConsumer {
     @RabbitListener(queues = RabbitMQConstants.QUEUE_REVIEW_COMPLETED)
     public void handleReviewCompleted(ReviewCompleted event) {
         if (processedEvents.alreadyProcessed("ReviewCompleted", event.getOperationId())) {
-            log.info("Evento RevisionCompletada duplicado ignorado: operationId={}", event.getOperationId());
+            log.info("Evento RevisionCompletada duplicado ignorado: operationId={}", LogSanitizer.clean(event.getOperationId()));
             return;
         }
         NotificationType type = typeOf(event.getQuestionFinalState());
