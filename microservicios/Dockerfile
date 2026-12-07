@@ -8,7 +8,7 @@
 # Con Docker Compose no hace falta invocarlo a mano: `docker compose up -d --build`.
 
 # ---------- Etapa 1: compilación (Maven + JDK 21) ----------
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /workspace
 
 # Primero los pom.xml: mientras no cambien, la descarga de dependencias queda en la caché de capas
@@ -49,7 +49,7 @@ RUN --mount=type=cache,target=/root/.m2 \
        done
 
 # ---------- Etapa 2: ejecución (solo JRE, usuario sin privilegios) ----------
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 ARG SERVICE
 # Parches de seguridad del sistema base publicados después de la imagen, y usuario sin privilegios
 RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
